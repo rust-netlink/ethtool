@@ -1,43 +1,48 @@
 // SPDX-License-Identifier: MIT
 
-use futures_util::StreamExt;
-use netlink_packet_core::{NetlinkMessage, NLM_F_ACK, NLM_F_REQUEST};
-use netlink_packet_generic::GenlMessage;
+use netlink_packet_core::{NLM_F_ACK, NLM_F_REQUEST};
 
-use crate::{try_ethtool, EthtoolError, EthtoolHandle, EthtoolPauseParsed};
+use crate::{
+    ethtool_execute_set, EthtoolCmd, EthtoolError, EthtoolHandle,
+    EthtoolMessage,
+};
 
-/// Apply a [EthtoolPauseParsed] configuration (equivalent to `ethtool -A
-/// eth1 ...`).
-///
-/// Only fields holding `Some` are sent, the kernel keeps the current value
-/// of the other pause properties.
+/// A request to apply an `ETHTOOL_MSG_PAUSE_SET` message.
+#[derive(Clone, Debug)]
+#[must_use]
 pub struct EthtoolPauseSetRequest {
     handle: EthtoolHandle,
-    config: EthtoolPauseParsed,
+    message: EthtoolMessage,
+    flags: u16,
 }
 
 impl EthtoolPauseSetRequest {
-    pub(crate) fn new(
-        handle: EthtoolHandle,
-        config: EthtoolPauseParsed,
-    ) -> Self {
-        EthtoolPauseSetRequest { handle, config }
+    pub(crate) fn new(handle: EthtoolHandle, message: EthtoolMessage) -> Self {
+        Self {
+            handle,
+            message,
+            flags: NLM_F_REQUEST | NLM_F_ACK,
+        }
     }
 
+    /// Return a mutable reference to the request message.
+    pub fn message_mut(&mut self) -> &mut EthtoolMessage {
+        &mut self.message
+    }
+
+    /// Override the netlink header flags.
+    pub fn set_flags(mut self, flags: u16) -> Self {
+        self.flags = flags;
+        self
+    }
+
+    /// Execute the request.
     pub async fn execute(self) -> Result<(), EthtoolError> {
-        let EthtoolPauseSetRequest { mut handle, config } = self;
-
-        let mut nl_msg =
-            NetlinkMessage::from(GenlMessage::from_payload(config.build()?));
-
-        nl_msg.header.flags = NLM_F_REQUEST | NLM_F_ACK;
-
-        let mut response = handle.request(nl_msg).await?;
-
-        while let Some(message) = response.next().await {
-            try_ethtool!(message);
-        }
-
-        Ok(())
+        let Self {
+            handle,
+            message,
+            flags,
+        } = self;
+        ethtool_execute_set(&handle, EthtoolCmd::PauseSet, message, flags).await
     }
 }

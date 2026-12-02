@@ -14,15 +14,17 @@ const ETHTOOL_A_LINKMODES_OURS: u16 = 3;
 const ETHTOOL_A_LINKMODES_PEER: u16 = 4;
 const ETHTOOL_A_LINKMODES_SPEED: u16 = 5;
 const ETHTOOL_A_LINKMODES_DUPLEX: u16 = 6;
-const ETHTOOL_A_LINKMODES_SUBORDINATE_CFG: u16 = 7;
-const ETHTOOL_A_LINKMODES_SUBORDINATE_STATE: u16 = 8;
+const ETHTOOL_A_LINKMODES_CONTROLLER_SUBORDINATE_CFG: u16 = 7;
+const ETHTOOL_A_LINKMODES_CONTROLLER_SUBORDINATE_STATE: u16 = 8;
 const ETHTOOL_A_LINKMODES_LANES: u16 = 9;
+const ETHTOOL_A_LINKMODES_RATE_MATCHING: u16 = 10;
 
 const DUPLEX_HALF: u8 = 0x00;
 const DUPLEX_FULL: u8 = 0x01;
 const DUPLEX_UNKNOWN: u8 = 0xff;
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
+#[non_exhaustive]
 pub enum EthtoolLinkModeDuplex {
     Half,
     Full,
@@ -53,6 +55,7 @@ impl From<EthtoolLinkModeDuplex> for u8 {
 }
 
 #[derive(Debug, PartialEq, Eq, Clone)]
+#[non_exhaustive]
 pub enum EthtoolLinkModeAttr {
     Header(Vec<EthtoolHeader>),
     Autoneg(bool),
@@ -60,9 +63,14 @@ pub enum EthtoolLinkModeAttr {
     Peer(EthtoolBitset),
     Speed(u32),
     Duplex(EthtoolLinkModeDuplex),
+    /// Controller/subordinate preference. The wire ID maps to the kernel's
+    /// legacy `MASTER_SLAVE_CFG` UAPI name.
     ControllerSubordinateCfg(u8),
+    /// Current controller/subordinate state. The wire ID maps to the
+    /// kernel's legacy `MASTER_SLAVE_STATE` UAPI name.
     ControllerSubordinateState(u8),
     Lanes(u32),
+    RateMatching(u8),
     Other(DefaultNla),
 }
 
@@ -76,12 +84,13 @@ impl Nla for EthtoolLinkModeAttr {
             Self::Speed(_) => ETHTOOL_A_LINKMODES_SPEED,
             Self::Duplex(_) => ETHTOOL_A_LINKMODES_DUPLEX,
             Self::ControllerSubordinateCfg(_) => {
-                ETHTOOL_A_LINKMODES_SUBORDINATE_CFG
+                ETHTOOL_A_LINKMODES_CONTROLLER_SUBORDINATE_CFG
             }
             Self::ControllerSubordinateState(_) => {
-                ETHTOOL_A_LINKMODES_SUBORDINATE_STATE
+                ETHTOOL_A_LINKMODES_CONTROLLER_SUBORDINATE_STATE
             }
             Self::Lanes(_) => ETHTOOL_A_LINKMODES_LANES,
+            Self::RateMatching(_) => ETHTOOL_A_LINKMODES_RATE_MATCHING,
             Self::Other(attr) => attr.kind(),
         }
     }
@@ -93,7 +102,8 @@ impl Nla for EthtoolLinkModeAttr {
             Self::Autoneg(value) => out.push(*value as u8),
             Self::Duplex(value) => out.push(u8::from(*value)),
             Self::ControllerSubordinateCfg(value)
-            | Self::ControllerSubordinateState(value) => out.push(*value),
+            | Self::ControllerSubordinateState(value)
+            | Self::RateMatching(value) => out.push(*value),
             Self::Speed(value) | Self::Lanes(value) => append_u32(out, *value),
             Self::Ours(bitset) | Self::Peer(bitset) => bitset.emit(out)?,
         }
@@ -138,20 +148,27 @@ impl<'a> Parseable<NlaBuffer<'a>> for EthtoolLinkModeAttr {
                     .context("Invalid ETHTOOL_A_LINKMODES_DUPLEX value")?
                     .into(),
             ),
-            ETHTOOL_A_LINKMODES_SUBORDINATE_CFG => {
+            ETHTOOL_A_LINKMODES_CONTROLLER_SUBORDINATE_CFG => {
                 Self::ControllerSubordinateCfg(parse_u8(payload).context(
-                    "Invalid ETHTOOL_A_LINKMODES_SUBORDINATE_CFG value",
+                    "Invalid ETHTOOL_A_LINKMODES_CONTROLLER_SUBORDINATE_CFG \
+                     value",
                 )?)
             }
-            ETHTOOL_A_LINKMODES_SUBORDINATE_STATE => {
+            ETHTOOL_A_LINKMODES_CONTROLLER_SUBORDINATE_STATE => {
                 Self::ControllerSubordinateState(parse_u8(payload).context(
-                    "Invalid ETHTOOL_A_LINKMODES_SUBORDINATE_STATE value",
+                    "Invalid ETHTOOL_A_LINKMODES_CONTROLLER_SUBORDINATE_STATE \
+                     value",
                 )?)
             }
             ETHTOOL_A_LINKMODES_LANES => Self::Lanes(
                 parse_u32(payload)
                     .context("Invalid ETHTOOL_A_LINKMODES_LANES value")?,
             ),
+            ETHTOOL_A_LINKMODES_RATE_MATCHING => {
+                Self::RateMatching(parse_u8(payload).context(
+                    "Invalid ETHTOOL_A_LINKMODES_RATE_MATCHING value",
+                )?)
+            }
             _ => Self::Other(
                 DefaultNla::parse(buf).context("invalid NLA (unknown kind)")?,
             ),

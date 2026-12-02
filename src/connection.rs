@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: MIT
 
+use std::{
+    pin::Pin,
+    task::{Context, Poll},
+};
+
 use futures_channel::mpsc::UnboundedReceiver;
+use futures_util::stream::{FusedStream, Stream};
 use genetlink::{GenetlinkError, RawGenlMessage};
 use netlink_packet_core::NetlinkMessage;
 use netlink_proto::Connection;
@@ -8,13 +14,55 @@ use netlink_sys::{AsyncSocket, SocketAddr};
 
 use crate::EthtoolHandle;
 
+/// A stream of unsolicited messages received from a netlink connection.
+///
+/// This type hides the underlying channel implementation so that the crate
+/// can change it without breaking the public API.
+#[derive(Debug)]
+pub struct NetlinkMessageStream {
+    receiver: UnboundedReceiver<(NetlinkMessage<RawGenlMessage>, SocketAddr)>,
+}
+
+impl NetlinkMessageStream {
+    fn new(
+        receiver: UnboundedReceiver<(
+            NetlinkMessage<RawGenlMessage>,
+            SocketAddr,
+        )>,
+    ) -> Self {
+        Self { receiver }
+    }
+
+    /// Close the receiving half of the stream.
+    pub fn close(&mut self) {
+        self.receiver.close();
+    }
+}
+
+impl Stream for NetlinkMessageStream {
+    type Item = (NetlinkMessage<RawGenlMessage>, SocketAddr);
+
+    fn poll_next(
+        mut self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+    ) -> Poll<Option<Self::Item>> {
+        Pin::new(&mut self.receiver).poll_next(cx)
+    }
+}
+
+impl FusedStream for NetlinkMessageStream {
+    fn is_terminated(&self) -> bool {
+        self.receiver.is_terminated()
+    }
+}
+
 #[cfg(feature = "tokio_socket")]
 #[allow(clippy::type_complexity)]
 pub fn new_connection() -> Result<
     (
         Connection<RawGenlMessage>,
         EthtoolHandle,
-        UnboundedReceiver<(NetlinkMessage<RawGenlMessage>, SocketAddr)>,
+        NetlinkMessageStream,
     ),
     GenetlinkError,
 > {
@@ -26,13 +74,20 @@ pub fn new_connection_with_socket<S>() -> Result<
     (
         Connection<RawGenlMessage, S>,
         EthtoolHandle,
-        UnboundedReceiver<(NetlinkMessage<RawGenlMessage>, SocketAddr)>,
+        NetlinkMessageStream,
     ),
     GenetlinkError,
 >
 where
     S: AsyncSocket,
 {
-    let (conn, handle, messages) = genetlink::new_connection_with_socket()?;
-    Ok((conn, EthtoolHandle::new(handle), messages))
+    let (mut conn, handle, messages) = genetlink::new_connection_with_socket()?;
+    // Dumps report a late failure in NLMSG_DONE. Forward it so the request
+    // stream can distinguish a complete dump from a truncated one.
+    conn.set_forward_done(true);
+    Ok((
+        conn,
+        EthtoolHandle::new(handle),
+        NetlinkMessageStream::new(messages),
+    ))
 }

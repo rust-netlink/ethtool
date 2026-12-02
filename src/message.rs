@@ -42,6 +42,7 @@ const ETHTOOL_MSG_MODULE_EEPROM_GET: u8 = 31;
 const ETHTOOL_MSG_MODULE_EEPROM_GET_REPLY: u8 = 32;
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
+#[non_exhaustive]
 pub enum EthtoolCmd {
     PauseGet,
     PauseGetReply,
@@ -95,6 +96,7 @@ impl From<EthtoolCmd> for u8 {
 }
 
 #[derive(Debug, PartialEq, Eq, Clone)]
+#[non_exhaustive]
 pub enum EthtoolAttr {
     Pause(EthtoolPauseAttr),
     Feature(EthtoolFeatureAttr),
@@ -138,6 +140,7 @@ impl Nla for EthtoolAttr {
 }
 
 #[derive(Debug, PartialEq, Eq, Clone)]
+#[non_exhaustive]
 pub struct EthtoolMessage {
     pub cmd: EthtoolCmd,
     pub nlas: Vec<EthtoolAttr>,
@@ -158,189 +161,59 @@ impl GenlFamily for EthtoolMessage {
 }
 
 impl EthtoolMessage {
-    pub fn new_pause_get(iface_name: Option<&str>) -> Self {
-        let nlas = match iface_name {
-            Some(s) => {
-                vec![EthtoolAttr::Pause(EthtoolPauseAttr::Header(vec![
-                    EthtoolHeader::DevName(s.to_string()),
-                ]))]
-            }
-            None => vec![EthtoolAttr::Pause(EthtoolPauseAttr::Header(vec![]))],
-        };
-        EthtoolMessage {
-            cmd: EthtoolCmd::PauseGet,
-            nlas,
-        }
+    /// Whether this query has no target interface and should be sent as a
+    /// dump.
+    pub(crate) fn is_dump(&self) -> bool {
+        !self.nlas.iter().any(EthtoolAttr::has_device)
     }
+}
 
-    pub fn new_feature_get(iface_name: Option<&str>) -> Self {
-        let nlas = match iface_name {
-            Some(s) => {
-                vec![EthtoolAttr::Feature(EthtoolFeatureAttr::Header(vec![
-                    EthtoolHeader::DevName(s.to_string()),
-                ]))]
-            }
-            None => {
-                vec![EthtoolAttr::Feature(EthtoolFeatureAttr::Header(vec![]))]
-            }
+impl EthtoolAttr {
+    fn has_device(&self) -> bool {
+        let header = match self {
+            Self::Pause(attr) => match attr {
+                EthtoolPauseAttr::Header(header) => header,
+                _ => return false,
+            },
+            Self::Feature(attr) => match attr {
+                EthtoolFeatureAttr::Header(header) => header,
+                _ => return false,
+            },
+            Self::LinkMode(attr) => match attr {
+                EthtoolLinkModeAttr::Header(header) => header,
+                _ => return false,
+            },
+            Self::Ring(attr) => match attr {
+                EthtoolRingAttr::Header(header) => header,
+                _ => return false,
+            },
+            Self::Coalesce(attr) => match attr {
+                EthtoolCoalesceAttr::Header(header) => header,
+                _ => return false,
+            },
+            Self::TsInfo(attr) => match attr {
+                EthtoolTsInfoAttr::Header(header) => header,
+                _ => return false,
+            },
+            Self::Fec(attr) => match attr {
+                EthtoolFecAttr::Header(header) => header,
+                _ => return false,
+            },
+            Self::Channel(attr) => match attr {
+                EthtoolChannelAttr::Header(header) => header,
+                _ => return false,
+            },
+            Self::ModuleEEPROM(attr) => match attr {
+                EthtoolModuleEEPROMAttr::Header(header) => header,
+                _ => return false,
+            },
         };
-        EthtoolMessage {
-            cmd: EthtoolCmd::FeatureGet,
-            nlas,
-        }
-    }
-
-    pub fn new_link_mode_get(iface_name: Option<&str>) -> Self {
-        let nlas = match iface_name {
-            Some(s) => {
-                vec![EthtoolAttr::LinkMode(EthtoolLinkModeAttr::Header(vec![
-                    EthtoolHeader::DevName(s.to_string()),
-                ]))]
-            }
-            None => {
-                vec![EthtoolAttr::LinkMode(EthtoolLinkModeAttr::Header(vec![]))]
-            }
-        };
-        EthtoolMessage {
-            cmd: EthtoolCmd::LinkModeGet,
-            nlas,
-        }
-    }
-
-    pub fn new_ring_get(iface_name: Option<&str>) -> Self {
-        let nlas = match iface_name {
-            Some(s) => vec![EthtoolAttr::Ring(EthtoolRingAttr::Header(vec![
-                EthtoolHeader::DevName(s.to_string()),
-            ]))],
-            None => vec![EthtoolAttr::Ring(EthtoolRingAttr::Header(vec![]))],
-        };
-        EthtoolMessage {
-            cmd: EthtoolCmd::RingGet,
-            nlas,
-        }
-    }
-
-    pub fn new_coalesce_get(iface_name: Option<&str>) -> Self {
-        let nlas = match iface_name {
-            Some(s) => {
-                vec![EthtoolAttr::Coalesce(EthtoolCoalesceAttr::Header(vec![
-                    EthtoolHeader::DevName(s.to_string()),
-                ]))]
-            }
-            None => {
-                vec![EthtoolAttr::Coalesce(EthtoolCoalesceAttr::Header(vec![]))]
-            }
-        };
-        EthtoolMessage {
-            cmd: EthtoolCmd::CoalesceGet,
-            nlas,
-        }
-    }
-
-    pub fn new_tsinfo_get(iface_name: Option<&str>) -> Self {
-        let nlas = match iface_name {
-            Some(s) => {
-                vec![EthtoolAttr::TsInfo(EthtoolTsInfoAttr::Header(vec![
-                    EthtoolHeader::DevName(s.to_string()),
-                ]))]
-            }
-            None => {
-                vec![EthtoolAttr::TsInfo(EthtoolTsInfoAttr::Header(vec![]))]
-            }
-        };
-        EthtoolMessage {
-            cmd: EthtoolCmd::TsInfoGet,
-            nlas,
-        }
-    }
-
-    pub fn new_fec_get(iface_name: Option<&str>) -> Self {
-        let nlas = match iface_name {
-            Some(s) => {
-                vec![EthtoolAttr::Fec(EthtoolFecAttr::Header(vec![
-                    EthtoolHeader::DevName(s.to_string()),
-                ]))]
-            }
-            None => {
-                vec![EthtoolAttr::Fec(EthtoolFecAttr::Header(vec![]))]
-            }
-        };
-        EthtoolMessage {
-            cmd: EthtoolCmd::FecGet,
-            nlas,
-        }
-    }
-
-    pub fn new_channel_get(iface_name: Option<&str>) -> Self {
-        let nlas = match iface_name {
-            Some(s) => {
-                vec![EthtoolAttr::Channel(EthtoolChannelAttr::Header(vec![
-                    EthtoolHeader::DevName(s.to_string()),
-                ]))]
-            }
-            None => {
-                vec![EthtoolAttr::Channel(EthtoolChannelAttr::Header(vec![]))]
-            }
-        };
-        EthtoolMessage {
-            cmd: EthtoolCmd::ChannelGet,
-            nlas,
-        }
-    }
-
-    pub fn new_channel_set(iface_name: &str) -> Self {
-        let nlas =
-            vec![EthtoolAttr::Channel(EthtoolChannelAttr::Header(vec![
-                EthtoolHeader::DevName(iface_name.to_string()),
-            ]))];
-
-        EthtoolMessage {
-            cmd: EthtoolCmd::ChannelSet,
-            nlas,
-        }
-    }
-
-    pub fn new_module_eeprom_get(
-        iface_name: Option<&str>,
-        offset: u32,
-        length: u32,
-        page: u8,
-        bank: u8,
-        i2c_address: u8,
-    ) -> Self {
-        let mut nlas = match iface_name {
-            Some(s) => {
-                vec![EthtoolAttr::ModuleEEPROM(
-                    EthtoolModuleEEPROMAttr::Header(vec![
-                        EthtoolHeader::DevName(s.to_string()),
-                    ]),
-                )]
-            }
-            None => {
-                vec![EthtoolAttr::ModuleEEPROM(
-                    EthtoolModuleEEPROMAttr::Header(vec![]),
-                )]
-            }
-        };
-        nlas.push(EthtoolAttr::ModuleEEPROM(EthtoolModuleEEPROMAttr::Offset(
-            offset,
-        )));
-        nlas.push(EthtoolAttr::ModuleEEPROM(EthtoolModuleEEPROMAttr::Length(
-            length,
-        )));
-        nlas.push(EthtoolAttr::ModuleEEPROM(EthtoolModuleEEPROMAttr::Page(
-            page,
-        )));
-        nlas.push(EthtoolAttr::ModuleEEPROM(EthtoolModuleEEPROMAttr::Bank(
-            bank,
-        )));
-        nlas.push(EthtoolAttr::ModuleEEPROM(
-            EthtoolModuleEEPROMAttr::I2CAddress(i2c_address),
-        ));
-        EthtoolMessage {
-            cmd: EthtoolCmd::ModuleEEPROMGet,
-            nlas,
-        }
+        header.iter().any(|header| {
+            matches!(
+                header,
+                EthtoolHeader::DevIndex(_) | EthtoolHeader::DevName(_)
+            )
+        })
     }
 }
 

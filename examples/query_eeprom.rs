@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 
+use ethtool::EthtoolModuleEEPROMGet;
 use futures_util::stream::StreamExt;
 
 fn main() {
@@ -12,19 +13,25 @@ fn main() {
 }
 
 async fn get_eeprom(iface_name: Option<&str>) {
-    let (connection, mut handle, _) = ethtool::new_connection().unwrap();
+    let (connection, handle, _) = ethtool::new_connection().unwrap();
     tokio::spawn(connection);
 
-    let mut eeprom_handle = handle
-        .eeprom()
-        .get(iface_name, 0, 1, 0, 0, 0x50)
-        .execute()
-        .await
-        .unwrap();
+    let builder = match iface_name {
+        Some(iface_name) => EthtoolModuleEEPROMGet::new_with_name(iface_name),
+        None => EthtoolModuleEEPROMGet::new(),
+    };
+    let message = builder
+        .offset(0)
+        .length(1)
+        .page(0)
+        .bank(0)
+        .i2c_address(0x50)
+        .build();
+    let mut eeprom_handle = handle.eeprom().get(message).execute();
 
     let mut msgs = Vec::new();
-    while let Some(Ok(msg)) = eeprom_handle.next().await {
-        msgs.push(msg);
+    while let Some(reply) = eeprom_handle.next().await {
+        msgs.push(reply.unwrap());
     }
     assert!(!msgs.is_empty());
     for msg in msgs {

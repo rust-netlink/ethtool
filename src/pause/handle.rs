@@ -3,8 +3,8 @@
 use futures_util::StreamExt;
 
 use crate::{
-    EthtoolError, EthtoolHandle, EthtoolPauseGetRequest, EthtoolPauseParsed,
-    EthtoolPauseSetRequest,
+    EthtoolError, EthtoolHandle, EthtoolMessage, EthtoolPauseGet,
+    EthtoolPauseGetRequest, EthtoolPauseParsed, EthtoolPauseSetRequest,
 };
 
 impl EthtoolHandle {
@@ -14,17 +14,16 @@ impl EthtoolHandle {
     /// The `iface_name` is mandatory, use [EthtoolHandle::dump_pause] to
     /// query all interfaces.
     pub async fn get_pause(
-        &mut self,
+        &self,
         iface_name: &str,
     ) -> Result<EthtoolPauseParsed, EthtoolError> {
+        let message = EthtoolPauseGet::new_with_name(iface_name).build();
         let mut stream =
-            EthtoolPauseGetRequest::new(self.clone(), Some(iface_name))
-                .execute()
-                .await?;
+            EthtoolPauseGetRequest::new(self.clone(), message).execute();
 
         let mut configs = Vec::new();
         while let Some(config) = stream.next().await {
-            configs.push(config?);
+            configs.push(EthtoolPauseParsed::from(config?));
         }
 
         match configs.len() {
@@ -42,15 +41,15 @@ impl EthtoolHandle {
     /// Retrieve the pause configuration of all interfaces (equivalent to
     /// `ethtool -a`).
     pub async fn dump_pause(
-        &mut self,
+        &self,
     ) -> Result<Vec<EthtoolPauseParsed>, EthtoolError> {
-        let mut stream = EthtoolPauseGetRequest::new(self.clone(), None)
-            .execute()
-            .await?;
+        let message = EthtoolPauseGet::new().build();
+        let mut stream =
+            EthtoolPauseGetRequest::new(self.clone(), message).execute();
 
         let mut configs = Vec::new();
         while let Some(config) = stream.next().await {
-            configs.push(config?);
+            configs.push(EthtoolPauseParsed::from(config?));
         }
 
         Ok(configs)
@@ -63,15 +62,14 @@ impl EthtoolHandle {
     /// from [EthtoolPauseParsed::iface_name] or, when it is not set, from
     /// [EthtoolPauseParsed::iface_index].
     pub async fn apply_pause(
-        &mut self,
+        &self,
         config: EthtoolPauseParsed,
     ) -> Result<(), EthtoolError> {
-        EthtoolPauseSetRequest::new(self.clone(), config)
-            .execute()
-            .await
+        self.pause().set(config.build()?).execute().await
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct EthtoolPauseHandle(EthtoolHandle);
 
 impl EthtoolPauseHandle {
@@ -79,20 +77,17 @@ impl EthtoolPauseHandle {
         EthtoolPauseHandle(handle)
     }
 
-    /// Retrieve the pause setting of a interface (equivalent to `ethtool -a
+    /// Retrieve the pause setting of an interface (equivalent to `ethtool -a
     /// eth1`)
-    pub fn get(&mut self, iface_name: Option<&str>) -> EthtoolPauseGetRequest {
-        EthtoolPauseGetRequest::new(self.0.clone(), iface_name)
+    pub fn get(&self, message: EthtoolMessage) -> EthtoolPauseGetRequest {
+        EthtoolPauseGetRequest::new(self.0.clone(), message)
     }
 
     /// Apply a pause configuration (equivalent to `ethtool -A eth1 ...`).
     ///
     /// Only fields holding `Some` in `config` are sent, the kernel keeps
     /// the current value of the other pause properties.
-    pub fn set(
-        &mut self,
-        config: EthtoolPauseParsed,
-    ) -> EthtoolPauseSetRequest {
-        EthtoolPauseSetRequest::new(self.0.clone(), config)
+    pub fn set(&self, message: EthtoolMessage) -> EthtoolPauseSetRequest {
+        EthtoolPauseSetRequest::new(self.0.clone(), message)
     }
 }

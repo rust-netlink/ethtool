@@ -8,7 +8,10 @@
 
 mod common;
 
-use ethtool::{EthtoolAttr, EthtoolChannelAttr, EthtoolCmd, EthtoolHeader};
+use ethtool::{
+    EthtoolAttr, EthtoolChannelAttr, EthtoolChannelGet, EthtoolChannelSet,
+    EthtoolCmd, EthtoolHeader,
+};
 use futures_util::stream::StreamExt;
 
 #[tokio::test]
@@ -20,13 +23,9 @@ async fn query_channels_netdevsim() {
         return;
     };
 
-    let mut handle = common::connect().await;
-    let mut stream = handle
-        .channel()
-        .get(Some(&iface_name))
-        .execute()
-        .await
-        .expect("failed to request the channels");
+    let handle = common::connect().await;
+    let message = EthtoolChannelGet::new_with_name(&iface_name).build();
+    let mut stream = handle.channel().get(message).execute();
 
     let mut msgs = Vec::new();
     while let Some(reply) = stream.next().await {
@@ -34,7 +33,7 @@ async fn query_channels_netdevsim() {
     }
 
     assert_eq!(msgs.len(), 1);
-    let ethtool_msg = &msgs[0].payload;
+    let ethtool_msg = &msgs[0];
     assert_eq!(ethtool_msg.cmd, EthtoolCmd::ChannelGetReply);
     match &ethtool_msg.nlas[0] {
         EthtoolAttr::Channel(EthtoolChannelAttr::Header(headers)) => {
@@ -56,13 +55,11 @@ async fn set_channel_count_netdevsim() {
         return;
     };
 
-    let mut handle = common::connect().await;
-    let result = handle
-        .channel()
-        .set(&iface_name)
+    let handle = common::connect().await;
+    let message = EthtoolChannelSet::new_with_name(&iface_name)
         .combined_count(1)
-        .execute()
-        .await;
+        .build();
+    let result = handle.channel().set(message).execute().await;
 
     if let Err(err) = result {
         if common::is_skippable(&err) {

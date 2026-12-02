@@ -20,6 +20,7 @@ const ETHTOOL_A_PAUSE_STAT_RX_FRAMES: u16 = 3;
 const ETHTOOL_A_PAUSE_STAT_TX_PAUSE_STORM_EVENTS: u16 = 4;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
+#[non_exhaustive]
 pub enum EthtoolPauseStatAttr {
     Rx(u64),
     Tx(u64),
@@ -75,6 +76,7 @@ impl<'a> Parseable<NlaBuffer<'a>> for EthtoolPauseStatAttr {
 }
 
 #[derive(Debug, PartialEq, Eq, Clone)]
+#[non_exhaustive]
 pub enum EthtoolPauseAttr {
     Header(Vec<EthtoolHeader>),
     AutoNeg(bool),

@@ -14,7 +14,6 @@ use crate::{
     EthtoolAttr, EthtoolBitset, EthtoolBitsetValue, EthtoolCmd, EthtoolHeader,
     EthtoolLinkModeAttr, EthtoolLinkModeDuplex, EthtoolMessage,
 };
-use netlink_packet_core::DefaultNla;
 
 #[test]
 fn test_parsing_link_modes_virtio() {
@@ -52,9 +51,7 @@ fn test_parsing_link_modes_virtio() {
                 EthtoolAttr::LinkMode(EthtoolLinkModeAttr::Duplex(
                     EthtoolLinkModeDuplex::Unknown
                 )),
-                EthtoolAttr::LinkMode(EthtoolLinkModeAttr::Other(
-                    DefaultNla::new(10, vec![0])
-                )),
+                EthtoolAttr::LinkMode(EthtoolLinkModeAttr::RateMatching(0)),
             ],
         }
     );
@@ -96,9 +93,7 @@ fn test_parsing_link_modes_veth() {
                 EthtoolAttr::LinkMode(EthtoolLinkModeAttr::Duplex(
                     EthtoolLinkModeDuplex::Full
                 )),
-                EthtoolAttr::LinkMode(EthtoolLinkModeAttr::Other(
-                    DefaultNla::new(10, vec![0])
-                )),
+                EthtoolAttr::LinkMode(EthtoolLinkModeAttr::RateMatching(0)),
             ],
         }
     );

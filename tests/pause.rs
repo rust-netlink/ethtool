@@ -11,7 +11,7 @@ mod common;
 use ethtool::EthtoolPauseParsed;
 
 async fn get_pause(iface_name: &str) -> EthtoolPauseParsed {
-    let mut handle = common::connect().await;
+    let handle = common::connect().await;
 
     handle
         .get_pause(iface_name)
@@ -39,7 +39,7 @@ async fn dump_pause_netdevsim() {
         return;
     };
 
-    let mut handle = common::connect().await;
+    let handle = common::connect().await;
     let configs = handle
         .dump_pause()
         .await
@@ -67,7 +67,7 @@ async fn set_pause_netdevsim() {
     config.rx = Some(true);
     config.tx = Some(true);
 
-    let mut handle = common::connect().await;
+    let handle = common::connect().await;
     if let Err(err) = handle.apply_pause(config).await {
         if common::is_skippable(&err) {
             eprintln!("skipped set_pause_netdevsim: {err}");

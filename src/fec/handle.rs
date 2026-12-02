@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 
-use crate::{EthtoolFecGetRequest, EthtoolHandle};
+use crate::{EthtoolFecGetRequest, EthtoolHandle, EthtoolMessage};
 
+#[derive(Clone, Debug)]
 pub struct EthtoolFecHandle(EthtoolHandle);
 
 impl EthtoolFecHandle {
@@ -9,8 +10,8 @@ impl EthtoolFecHandle {
         EthtoolFecHandle(handle)
     }
 
-    /// Retrieve the ethtool timestamping capabilities of an interface
-    pub fn get(&mut self, iface_name: Option<&str>) -> EthtoolFecGetRequest {
-        EthtoolFecGetRequest::new(self.0.clone(), iface_name)
+    /// Retrieve the FEC configuration of an interface.
+    pub fn get(&self, message: EthtoolMessage) -> EthtoolFecGetRequest {
+        EthtoolFecGetRequest::new(self.0.clone(), message)
     }
 }

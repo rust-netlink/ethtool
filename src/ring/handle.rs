@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 
-use crate::{EthtoolHandle, EthtoolRingGetRequest};
+use crate::{EthtoolHandle, EthtoolMessage, EthtoolRingGetRequest};
 
+#[derive(Clone, Debug)]
 pub struct EthtoolRingHandle(EthtoolHandle);
 
 impl EthtoolRingHandle {
@@ -9,9 +10,9 @@ impl EthtoolRingHandle {
         EthtoolRingHandle(handle)
     }
 
-    /// Retrieve the ethtool rings of a interface (equivalent to `ethtool -g
+    /// Retrieve the ethtool rings of an interface (equivalent to `ethtool -g
     /// eth1`)
-    pub fn get(&mut self, iface_name: Option<&str>) -> EthtoolRingGetRequest {
-        EthtoolRingGetRequest::new(self.0.clone(), iface_name)
+    pub fn get(&self, message: EthtoolMessage) -> EthtoolRingGetRequest {
+        EthtoolRingGetRequest::new(self.0.clone(), message)
     }
 }

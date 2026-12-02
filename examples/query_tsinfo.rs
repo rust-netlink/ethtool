@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 
+use ethtool::EthtoolTsInfoGet;
 use futures_util::stream::StreamExt;
 
 // Once we find a way to load netsimdev kernel module in CI, we can convert this
@@ -14,15 +15,18 @@ fn main() {
 }
 
 async fn get_tsinfo(iface_name: Option<&str>) {
-    let (connection, mut handle, _) = ethtool::new_connection().unwrap();
+    let (connection, handle, _) = ethtool::new_connection().unwrap();
     tokio::spawn(connection);
 
-    let mut tsinfo_handle =
-        handle.tsinfo().get(iface_name).execute().await.unwrap();
+    let message = match iface_name {
+        Some(iface_name) => EthtoolTsInfoGet::new_with_name(iface_name).build(),
+        None => EthtoolTsInfoGet::new().build(),
+    };
+    let mut tsinfo_handle = handle.tsinfo().get(message).execute();
 
     let mut msgs = Vec::new();
-    while let Some(Ok(msg)) = tsinfo_handle.next().await {
-        msgs.push(msg);
+    while let Some(reply) = tsinfo_handle.next().await {
+        msgs.push(reply.unwrap());
     }
     assert!(!msgs.is_empty());
     for msg in msgs {

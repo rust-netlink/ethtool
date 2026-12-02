@@ -23,6 +23,7 @@ const ETHTOOL_A_RINGS_CQE_SIZE: u16 = 12;
 const ETHTOOL_A_RINGS_TX_PUSH: u16 = 13;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
+#[non_exhaustive]
 pub enum EthtoolRingAttr {
     Header(Vec<EthtoolHeader>),
     RxMax(u32),

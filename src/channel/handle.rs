@@ -2,8 +2,10 @@
 
 use crate::{
     EthtoolChannelGetRequest, EthtoolChannelSetRequest, EthtoolHandle,
+    EthtoolMessage,
 };
 
+#[derive(Clone, Debug)]
 pub struct EthtoolChannelHandle(EthtoolHandle);
 
 impl EthtoolChannelHandle {
@@ -11,18 +13,15 @@ impl EthtoolChannelHandle {
         EthtoolChannelHandle(handle)
     }
 
-    /// Retrieve the ethtool Channels of a interface (equivalent to `ethtool -l
+    /// Retrieve the ethtool channels of an interface (equivalent to `ethtool -l
     /// eth1`)
-    pub fn get(
-        &mut self,
-        iface_name: Option<&str>,
-    ) -> EthtoolChannelGetRequest {
-        EthtoolChannelGetRequest::new(self.0.clone(), iface_name)
+    pub fn get(&self, message: EthtoolMessage) -> EthtoolChannelGetRequest {
+        EthtoolChannelGetRequest::new(self.0.clone(), message)
     }
 
-    /// Set the ethtool Channels of a interface (equivalent to `ethtool -L
+    /// Set the ethtool channels of an interface (equivalent to `ethtool -L
     /// eth1`)
-    pub fn set(&mut self, iface_name: &str) -> EthtoolChannelSetRequest {
-        EthtoolChannelSetRequest::new(self.0.clone(), iface_name)
+    pub fn set(&self, message: EthtoolMessage) -> EthtoolChannelSetRequest {
+        EthtoolChannelSetRequest::new(self.0.clone(), message)
     }
 }

@@ -8,7 +8,9 @@
 
 mod common;
 
-use ethtool::{EthtoolAttr, EthtoolCmd, EthtoolHeader, EthtoolRingAttr};
+use ethtool::{
+    EthtoolAttr, EthtoolCmd, EthtoolHeader, EthtoolRingAttr, EthtoolRingGet,
+};
 use futures_util::stream::StreamExt;
 
 #[tokio::test]
@@ -18,13 +20,9 @@ async fn query_rings_netdevsim() {
         return;
     };
 
-    let mut handle = common::connect().await;
-    let mut stream = handle
-        .ring()
-        .get(Some(&iface_name))
-        .execute()
-        .await
-        .expect("failed to request the ring parameters");
+    let handle = common::connect().await;
+    let message = EthtoolRingGet::new_with_name(&iface_name).build();
+    let mut stream = handle.ring().get(message).execute();
 
     let mut msgs = Vec::new();
     while let Some(reply) = stream.next().await {
@@ -32,7 +30,7 @@ async fn query_rings_netdevsim() {
     }
 
     assert_eq!(msgs.len(), 1);
-    let ethtool_msg = &msgs[0].payload;
+    let ethtool_msg = &msgs[0];
     assert_eq!(ethtool_msg.cmd, EthtoolCmd::RingGetReply);
     match &ethtool_msg.nlas[0] {
         EthtoolAttr::Ring(EthtoolRingAttr::Header(headers)) => {

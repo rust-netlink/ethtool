@@ -4,20 +4,18 @@
 
 mod common;
 
-use ethtool::{EthtoolAttr, EthtoolCmd, EthtoolHeader, EthtoolTsInfoAttr};
+use ethtool::{
+    EthtoolAttr, EthtoolCmd, EthtoolHeader, EthtoolTsInfoAttr, EthtoolTsInfoGet,
+};
 use futures_util::stream::StreamExt;
 
 #[tokio::test]
 async fn query_tsinfo_lo() {
-    let mut handle = common::connect().await;
+    let handle = common::connect().await;
 
     // The loopback interface provides software timestamping.
-    let mut stream = handle
-        .tsinfo()
-        .get(Some("lo"))
-        .execute()
-        .await
-        .expect("failed to request the timestamping information of `lo`");
+    let message = EthtoolTsInfoGet::new_with_name("lo").build();
+    let mut stream = handle.tsinfo().get(message).execute();
 
     let mut msgs = Vec::new();
     while let Some(reply) = stream.next().await {
@@ -25,7 +23,7 @@ async fn query_tsinfo_lo() {
     }
 
     assert_eq!(msgs.len(), 1);
-    let ethtool_msg = &msgs[0].payload;
+    let ethtool_msg = &msgs[0];
     assert_eq!(ethtool_msg.cmd, EthtoolCmd::TsInfoGetReply);
     match &ethtool_msg.nlas[0] {
         EthtoolAttr::TsInfo(EthtoolTsInfoAttr::Header(headers)) => {

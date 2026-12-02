@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 
-use crate::{EthtoolHandle, EthtoolModuleEEPROMGetRequest};
+use crate::{EthtoolHandle, EthtoolMessage, EthtoolModuleEEPROMGetRequest};
 
+#[derive(Clone, Debug)]
 pub struct EthtoolModuleEEPROMHandle(EthtoolHandle);
 
 impl EthtoolModuleEEPROMHandle {
@@ -9,25 +10,12 @@ impl EthtoolModuleEEPROMHandle {
         EthtoolModuleEEPROMHandle(handle)
     }
 
-    /// Retrieve the module eeprom data pages of a interface (used by `ethtool
+    /// Retrieve the module EEPROM data pages of an interface (used by `ethtool
     /// -m eth1`)
     pub fn get(
-        &mut self,
-        iface_name: Option<&str>,
-        offset: u32,
-        length: u32,
-        page: u8,
-        bank: u8,
-        i2c_address: u8,
+        &self,
+        message: EthtoolMessage,
     ) -> EthtoolModuleEEPROMGetRequest {
-        EthtoolModuleEEPROMGetRequest::new(
-            self.0.clone(),
-            iface_name,
-            offset,
-            length,
-            page,
-            bank,
-            i2c_address,
-        )
+        EthtoolModuleEEPROMGetRequest::new(self.0.clone(), message)
     }
 }

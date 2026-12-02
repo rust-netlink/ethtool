@@ -14,6 +14,7 @@ const ETHTOOL_A_FEATURES_ACTIVE: u16 = 4; // Active features
 const ETHTOOL_A_FEATURES_NOCHANGE: u16 = 5;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
+#[non_exhaustive]
 pub enum EthtoolFeatureAttr {
     Header(Vec<EthtoolHeader>),
     Hw(EthtoolBitset),

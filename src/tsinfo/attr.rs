@@ -14,6 +14,7 @@ const ETHTOOL_A_TSINFO_RX_FILTERS: u16 = 4;
 const ETHTOOL_A_TSINFO_PHC_INDEX: u16 = 5;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
+#[non_exhaustive]
 pub enum EthtoolTsInfoAttr {
     Header(Vec<EthtoolHeader>),
     Timestamping(EthtoolBitset),
