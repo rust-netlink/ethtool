@@ -46,7 +46,7 @@ fn test_parsing_fec_netdevsim() {
                     size: 125,
                     value: EthtoolBitsetValue::Bits(vec![EthtoolBit {
                         index: 50,
-                        name: "RS".to_string(),
+                        name: Some("RS".to_string()),
                         value: true,
                     }]),
                 })),
@@ -87,7 +87,7 @@ fn test_parsing_fec_baser() {
                     size: 125,
                     value: EthtoolBitsetValue::Bits(vec![EthtoolBit {
                         index: 51,
-                        name: "BASER".to_string(),
+                        name: Some("BASER".to_string()),
                         value: true,
                     }]),
                 })),
