@@ -21,7 +21,10 @@ const ETHTOOL_A_BITSET_BIT_VALUE: u16 = 3;
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 pub struct EthtoolBit {
     pub index: u32,
-    pub name: String,
+    /// The optional bit name. `None` means the kernel omitted
+    /// `ETHTOOL_A_BITSET_BIT_NAME`; `Some("")` preserves a present but empty
+    /// name.
+    pub name: Option<String>,
     pub value: bool,
 }
 
@@ -135,8 +138,10 @@ fn parse_bit(raw: &[u8]) -> Result<EthtoolBit, DecodeError> {
                 index_found = true;
             }
             ETHTOOL_A_BITSET_BIT_NAME => {
-                bit.name = parse_string(payload)
-                    .context("Invalid ETHTOOL_A_BITSET_BIT_NAME value")?;
+                bit.name = Some(
+                    parse_string(payload)
+                        .context("Invalid ETHTOOL_A_BITSET_BIT_NAME value")?,
+                );
             }
             ETHTOOL_A_BITSET_BIT_VALUE => bit.value = true,
             kind => {
@@ -232,7 +237,9 @@ impl Nla for BitsetBitNla<'_> {
 
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         BitsetU32(ETHTOOL_A_BITSET_BIT_INDEX, self.0.index).emit(out)?;
-        BitsetStr(ETHTOOL_A_BITSET_BIT_NAME, self.0.name.as_str()).emit(out)?;
+        if let Some(name) = self.0.name.as_deref() {
+            BitsetStr(ETHTOOL_A_BITSET_BIT_NAME, name).emit(out)?;
+        }
         if self.1 && self.0.value {
             BitsetFlag(ETHTOOL_A_BITSET_BIT_VALUE).emit(out)?;
         }
@@ -273,5 +280,46 @@ impl Emitable for EthtoolBitset {
             }
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn round_trip(bitset: &EthtoolBitset) -> EthtoolBitset {
+        let mut buffer = Vec::new();
+        bitset.emit(&mut buffer).unwrap();
+        EthtoolBitset::parse(&buffer).unwrap()
+    }
+
+    #[test]
+    fn nameless_bit_round_trips_without_name_attribute() {
+        let bitset = EthtoolBitset {
+            nomask: true,
+            size: 2,
+            value: EthtoolBitsetValue::Bits(vec![EthtoolBit {
+                index: 1,
+                name: None,
+                value: true,
+            }]),
+        };
+
+        assert_eq!(round_trip(&bitset), bitset);
+    }
+
+    #[test]
+    fn empty_bit_name_round_trips_as_present_attribute() {
+        let bitset = EthtoolBitset {
+            nomask: true,
+            size: 2,
+            value: EthtoolBitsetValue::Bits(vec![EthtoolBit {
+                index: 1,
+                name: Some(String::new()),
+                value: true,
+            }]),
+        };
+
+        assert_eq!(round_trip(&bitset), bitset);
     }
 }

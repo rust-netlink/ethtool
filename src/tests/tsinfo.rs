@@ -55,17 +55,17 @@ fn test_parsing_tsinfo_virtio() {
             value: EthtoolBitsetValue::Bits(vec![
                 EthtoolBit {
                     index: 1,
-                    name: "software-transmit".to_string(),
+                    name: Some("software-transmit".to_string()),
                     value: true,
                 },
                 EthtoolBit {
                     index: 3,
-                    name: "software-receive".to_string(),
+                    name: Some("software-receive".to_string()),
                     value: true,
                 },
                 EthtoolBit {
                     index: 4,
-                    name: "software-system-clock".to_string(),
+                    name: Some("software-system-clock".to_string()),
                     value: true,
                 },
             ]),
@@ -112,12 +112,12 @@ fn test_parsing_tsinfo_netdevsim() {
             value: EthtoolBitsetValue::Bits(vec![
                 EthtoolBit {
                     index: 3,
-                    name: "software-receive".to_string(),
+                    name: Some("software-receive".to_string()),
                     value: true,
                 },
                 EthtoolBit {
                     index: 4,
-                    name: "software-system-clock".to_string(),
+                    name: Some("software-system-clock".to_string()),
                     value: true,
                 },
             ]),

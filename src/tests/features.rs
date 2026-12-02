@@ -402,7 +402,7 @@ fn test_parsing_features_string_bitsets() {
         bits[0],
         EthtoolBit {
             index: 0,
-            name: "tx-scatter-gather".to_string(),
+            name: Some("tx-scatter-gather".to_string()),
             value: true,
         }
     );
@@ -412,11 +412,11 @@ fn test_parsing_features_string_bitsets() {
         bits[2],
         EthtoolBit {
             index: 2,
-            name: String::new(),
+            name: Some(String::new()),
             value: false,
         }
     );
-    assert!(bits.iter().any(|bit| bit.name.is_empty()));
+    assert!(bits.iter().any(|bit| bit.name.as_deref() == Some("")));
 
     let wanted = match &msg.nlas[2] {
         EthtoolAttr::Feature(EthtoolFeatureAttr::Wanted(bitset)) => bitset,
@@ -433,7 +433,7 @@ fn test_parsing_features_string_bitsets() {
         bits[0],
         EthtoolBit {
             index: 0,
-            name: "tx-scatter-gather".to_string(),
+            name: Some("tx-scatter-gather".to_string()),
             value: true,
         }
     );
@@ -458,7 +458,7 @@ fn test_parsing_features_string_bitsets() {
         nochange.value,
         EthtoolBitsetValue::Bits(vec![EthtoolBit {
             index: 10,
-            name: "vlan-challenged".to_string(),
+            name: Some("vlan-challenged".to_string()),
             value: true,
         }])
     );
