@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 
-use crate::{EthtoolHandle, EthtoolLinkModeGetRequest};
+use crate::{EthtoolHandle, EthtoolLinkModeGetRequest, EthtoolMessage};
 
+#[derive(Clone, Debug)]
 pub struct EthtoolLinkModeHandle(EthtoolHandle);
 
 impl EthtoolLinkModeHandle {
@@ -9,12 +10,9 @@ impl EthtoolLinkModeHandle {
         EthtoolLinkModeHandle(handle)
     }
 
-    /// Retrieve the ethtool link_modes(duplex, link speed and etc) of a
+    /// Retrieve the ethtool link modes (duplex, speed, and so on) of an
     /// interface
-    pub fn get(
-        &mut self,
-        iface_name: Option<&str>,
-    ) -> EthtoolLinkModeGetRequest {
-        EthtoolLinkModeGetRequest::new(self.0.clone(), iface_name)
+    pub fn get(&self, message: EthtoolMessage) -> EthtoolLinkModeGetRequest {
+        EthtoolLinkModeGetRequest::new(self.0.clone(), message)
     }
 }

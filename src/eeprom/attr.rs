@@ -16,6 +16,7 @@ const ETHTOOL_A_MODULE_EEPROM_I2C_ADDRESS: u16 = 6;
 const ETHTOOL_A_MODULE_EEPROM_DATA: u16 = 7;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
+#[non_exhaustive]
 pub enum EthtoolModuleEEPROMAttr {
     Header(Vec<EthtoolHeader>),
     Offset(u32),

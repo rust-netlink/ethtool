@@ -2,6 +2,8 @@
 
 use std::env;
 
+use ethtool::EthtoolChannelSet;
+
 // Once we find a way to load netsimdev kernel module in CI, we can convert this
 // to a test
 fn main() {
@@ -19,10 +21,13 @@ fn main() {
 }
 
 async fn set_channel_count(iface_name: &str) {
-    let (connection, mut handle, _) = ethtool::new_connection().unwrap();
+    let (connection, handle, _) = ethtool::new_connection().unwrap();
     tokio::spawn(connection);
 
-    let result = handle.channel().set(iface_name).rx_count(4).execute().await;
+    let message = EthtoolChannelSet::new_with_name(iface_name)
+        .rx_count(4)
+        .build();
+    let result = handle.channel().set(message).execute().await;
 
     if let Err(error) = result {
         panic!("{:?}", error);

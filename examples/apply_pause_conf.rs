@@ -19,7 +19,7 @@ fn main() {
 }
 
 async fn apply_pause_conf(iface_name: &str) {
-    let (connection, mut handle, _) = ethtool::new_connection().unwrap();
+    let (connection, handle, _) = ethtool::new_connection().unwrap();
     tokio::spawn(connection);
 
     // Fetch the current configuration, change what is wanted and apply it

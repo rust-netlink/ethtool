@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 
-use crate::{EthtoolFeatureGetRequest, EthtoolHandle};
+use crate::{EthtoolFeatureGetRequest, EthtoolHandle, EthtoolMessage};
 
+#[derive(Clone, Debug)]
 pub struct EthtoolFeatureHandle(EthtoolHandle);
 
 impl EthtoolFeatureHandle {
@@ -9,12 +10,9 @@ impl EthtoolFeatureHandle {
         EthtoolFeatureHandle(handle)
     }
 
-    /// Retrieve the ethtool features of a interface (equivalent to `ethtool -k
+    /// Retrieve the ethtool features of an interface (equivalent to `ethtool -k
     /// eth1`)
-    pub fn get(
-        &mut self,
-        iface_name: Option<&str>,
-    ) -> EthtoolFeatureGetRequest {
-        EthtoolFeatureGetRequest::new(self.0.clone(), iface_name)
+    pub fn get(&self, message: EthtoolMessage) -> EthtoolFeatureGetRequest {
+        EthtoolFeatureGetRequest::new(self.0.clone(), message)
     }
 }

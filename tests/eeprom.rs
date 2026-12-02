@@ -7,18 +7,20 @@
 
 mod common;
 
+use ethtool::EthtoolModuleEEPROMGet;
 use futures_util::stream::StreamExt;
 
 #[tokio::test]
 async fn query_eeprom_lo() {
-    let mut handle = common::connect().await;
-
-    let mut stream = handle
-        .eeprom()
-        .get(Some("lo"), 0, 1, 0, 0, 0x50)
-        .execute()
-        .await
-        .expect("failed to request the module EEPROM page");
+    let handle = common::connect().await;
+    let message = EthtoolModuleEEPROMGet::new_with_name("lo")
+        .offset(0)
+        .length(1)
+        .page(0)
+        .bank(0)
+        .i2c_address(0x50)
+        .build();
+    let mut stream = handle.eeprom().get(message).execute();
 
     let mut msgs = Vec::new();
     while let Some(reply) = stream.next().await {

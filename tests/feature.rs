@@ -4,19 +4,17 @@
 
 mod common;
 
-use ethtool::{EthtoolAttr, EthtoolCmd, EthtoolFeatureAttr, EthtoolHeader};
+use ethtool::{
+    EthtoolAttr, EthtoolCmd, EthtoolFeatureAttr, EthtoolFeatureGet,
+    EthtoolHeader,
+};
 use futures_util::stream::StreamExt;
 
 #[tokio::test]
 async fn query_features_lo() {
-    let mut handle = common::connect().await;
-
-    let mut stream = handle
-        .feature()
-        .get(Some("lo"))
-        .execute()
-        .await
-        .expect("failed to request the features of `lo`");
+    let handle = common::connect().await;
+    let message = EthtoolFeatureGet::new_with_name("lo").build();
+    let mut stream = handle.feature().get(message).execute();
 
     let mut msgs = Vec::new();
     while let Some(reply) = stream.next().await {
@@ -24,7 +22,7 @@ async fn query_features_lo() {
     }
 
     assert_eq!(msgs.len(), 1);
-    let ethtool_msg = &msgs[0].payload;
+    let ethtool_msg = &msgs[0];
 
     assert_eq!(ethtool_msg.cmd, EthtoolCmd::FeatureGetReply);
     assert!(ethtool_msg.nlas.len() > 1);

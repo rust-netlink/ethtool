@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 mod bitset;
+mod builder;
 mod channel;
 mod coalesce;
 mod connection;
@@ -11,7 +12,6 @@ mod fec;
 mod handle;
 mod header;
 mod link_mode;
-mod macros;
 mod message;
 mod pause;
 mod ring;
@@ -26,6 +26,12 @@ pub use self::fec::{
     EthtoolFecStat,
 };
 pub use bitset::{EthtoolBit, EthtoolBitset, EthtoolBitsetValue};
+pub use builder::{
+    EthtoolChannelGet, EthtoolChannelSet, EthtoolCoalesceGet,
+    EthtoolFeatureGet, EthtoolFecGet, EthtoolLinkModeGet,
+    EthtoolMessageBuilder, EthtoolModuleEEPROMGet, EthtoolPauseGet,
+    EthtoolPauseSet, EthtoolRingGet, EthtoolTsInfoGet,
+};
 pub use channel::{
     EthtoolChannelAttr, EthtoolChannelGetRequest, EthtoolChannelHandle,
     EthtoolChannelSetRequest,
@@ -36,7 +42,7 @@ pub use coalesce::{
 };
 #[cfg(feature = "tokio_socket")]
 pub use connection::new_connection;
-pub use connection::new_connection_with_socket;
+pub use connection::{new_connection_with_socket, NetlinkMessageStream};
 pub use eeprom::{
     EthtoolModuleEEPROMAttr, EthtoolModuleEEPROMGetRequest,
     EthtoolModuleEEPROMHandle,
@@ -61,7 +67,13 @@ pub use tsinfo::{
     EthtoolTsInfoAttr, EthtoolTsInfoGetRequest, EthtoolTsInfoHandle,
 };
 
-pub(crate) use handle::ethtool_execute;
+pub(crate) use handle::{ethtool_execute_get, ethtool_execute_set};
+
+pub use genetlink;
+pub use netlink_packet_core as packet_core;
+pub use netlink_packet_generic as packet_generic;
+pub use netlink_proto as proto;
+pub use netlink_proto::sys;
 
 // Compile the examples of the README as doc tests.
 #[cfg(doctest)]

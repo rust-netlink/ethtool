@@ -2,8 +2,8 @@
 
 use super::attr::{EthtoolPauseAttr, EthtoolPauseStatAttr};
 use crate::{
-    header::ALTIFNAMSIZ, EthtoolAttr, EthtoolCmd, EthtoolError, EthtoolHeader,
-    EthtoolMessage,
+    header::ALTIFNAMSIZ, EthtoolAttr, EthtoolError, EthtoolHeader,
+    EthtoolMessage, EthtoolPauseSet,
 };
 
 /// Pause configuration of one interface, as `ethtool -a` reports it.
@@ -110,11 +110,10 @@ impl EthtoolPauseParsed {
     /// [EthtoolPauseParsed::iface_index] is set or when the interface name
     /// is invalid.
     pub fn build(&self) -> Result<EthtoolMessage, EthtoolError> {
-        let mut header = Vec::new();
         // The kernel resolves the interface from either the name or the
         // index, sending both makes no sense. The name wins, like
         // `ethtool -A` does.
-        if let Some(iface_name) = self.iface_name.as_ref() {
+        let mut builder = if let Some(iface_name) = self.iface_name.as_ref() {
             if iface_name.len() >= ALTIFNAMSIZ {
                 return Err(EthtoolError::InvalidInput(format!(
                     "`iface_name` can not be longer than {} bytes, but \
@@ -130,31 +129,25 @@ impl EthtoolPauseParsed {
                         .to_string(),
                 ));
             }
-            header.push(EthtoolHeader::DevName(iface_name.clone()));
+            EthtoolPauseSet::new_with_name(iface_name)
         } else if let Some(iface_index) = self.iface_index {
-            header.push(EthtoolHeader::DevIndex(iface_index));
+            EthtoolPauseSet::new_with_index(iface_index)
         } else {
             return Err(EthtoolError::InvalidInput(
                 "Neither `iface_name` nor `iface_index` is defined".to_string(),
             ));
-        }
-
-        let mut nlas =
-            vec![EthtoolAttr::Pause(EthtoolPauseAttr::Header(header))];
+        };
         if let Some(autoneg) = self.autoneg {
-            nlas.push(EthtoolAttr::Pause(EthtoolPauseAttr::AutoNeg(autoneg)));
+            builder = builder.autoneg(autoneg);
         }
         if let Some(rx) = self.rx {
-            nlas.push(EthtoolAttr::Pause(EthtoolPauseAttr::Rx(rx)));
+            builder = builder.rx(rx);
         }
         if let Some(tx) = self.tx {
-            nlas.push(EthtoolAttr::Pause(EthtoolPauseAttr::Tx(tx)));
+            builder = builder.tx(tx);
         }
 
-        Ok(EthtoolMessage {
-            cmd: EthtoolCmd::PauseSet,
-            nlas,
-        })
+        Ok(builder.build())
     }
 }
 

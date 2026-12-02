@@ -21,6 +21,7 @@ const ETHTOOL_LINK_MODE_FEC_BASER_BIT: u32 = 51;
 const ETHTOOL_LINK_MODE_FEC_LLRS_BIT: u32 = 74;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
+#[non_exhaustive]
 pub enum EthtoolFecAttr {
     Header(Vec<EthtoolHeader>),
     /// Configured modes
@@ -122,6 +123,7 @@ pub(crate) fn parse_fec_nlas(
 }
 
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
+#[non_exhaustive]
 pub enum EthtoolFecMode {
     #[default]
     None,
@@ -177,6 +179,7 @@ const ETHTOOL_A_FEC_STAT_UNCORR: u16 = 3;
 const ETHTOOL_A_FEC_STAT_CORR_BITS: u16 = 4;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
+#[non_exhaustive]
 pub enum EthtoolFecStat {
     /// Corrected blocks, total and per lane.
     Corrected(Vec<u64>),

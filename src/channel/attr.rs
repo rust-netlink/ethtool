@@ -18,6 +18,7 @@ const ETHTOOL_A_CHANNELS_OTHER_COUNT: u16 = 8;
 const ETHTOOL_A_CHANNELS_COMBINED_COUNT: u16 = 9;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
+#[non_exhaustive]
 pub enum EthtoolChannelAttr {
     Header(Vec<EthtoolHeader>),
     RxMax(u32),

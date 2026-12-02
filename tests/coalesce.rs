@@ -8,7 +8,10 @@
 
 mod common;
 
-use ethtool::{EthtoolAttr, EthtoolCmd, EthtoolCoalesceAttr, EthtoolHeader};
+use ethtool::{
+    EthtoolAttr, EthtoolCmd, EthtoolCoalesceAttr, EthtoolCoalesceGet,
+    EthtoolHeader,
+};
 use futures_util::stream::StreamExt;
 
 #[tokio::test]
@@ -20,13 +23,9 @@ async fn query_coalesce_netdevsim() {
         return;
     };
 
-    let mut handle = common::connect().await;
-    let mut stream = handle
-        .coalesce()
-        .get(Some(&iface_name))
-        .execute()
-        .await
-        .expect("failed to request the coalesce parameters");
+    let handle = common::connect().await;
+    let message = EthtoolCoalesceGet::new_with_name(&iface_name).build();
+    let mut stream = handle.coalesce().get(message).execute();
 
     let mut msgs = Vec::new();
     while let Some(reply) = stream.next().await {
@@ -34,7 +33,7 @@ async fn query_coalesce_netdevsim() {
     }
 
     assert_eq!(msgs.len(), 1);
-    let ethtool_msg = &msgs[0].payload;
+    let ethtool_msg = &msgs[0];
     assert_eq!(ethtool_msg.cmd, EthtoolCmd::CoalesceGetReply);
     match &ethtool_msg.nlas[0] {
         EthtoolAttr::Coalesce(EthtoolCoalesceAttr::Header(headers)) => {

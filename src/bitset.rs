@@ -29,6 +29,7 @@ pub struct EthtoolBit {
 }
 
 #[derive(Debug, PartialEq, Eq, Clone)]
+#[non_exhaustive]
 pub enum EthtoolBitsetValue {
     /// Verbose (non compact) form: list of bits with names.
     Bits(Vec<EthtoolBit>),

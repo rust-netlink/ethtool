@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 
+use ethtool::EthtoolFeatureGet;
 use futures_util::stream::StreamExt;
 
 // Once we find a way to load netsimdev kernel module in CI, we can convert this
@@ -13,15 +14,20 @@ fn main() {
 }
 
 async fn get_feature(iface_name: Option<&str>) {
-    let (connection, mut handle, _) = ethtool::new_connection().unwrap();
+    let (connection, handle, _) = ethtool::new_connection().unwrap();
     tokio::spawn(connection);
 
-    let mut feature_handle =
-        handle.feature().get(iface_name).execute().await.unwrap();
+    let message = match iface_name {
+        Some(iface_name) => {
+            EthtoolFeatureGet::new_with_name(iface_name).build()
+        }
+        None => EthtoolFeatureGet::new().build(),
+    };
+    let mut feature_handle = handle.feature().get(message).execute();
 
     let mut msgs = Vec::new();
-    while let Some(Ok(msg)) = feature_handle.next().await {
-        msgs.push(msg);
+    while let Some(reply) = feature_handle.next().await {
+        msgs.push(reply.unwrap());
     }
     assert!(!msgs.is_empty());
     for msg in msgs {

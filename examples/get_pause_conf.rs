@@ -14,7 +14,7 @@ fn main() {
 }
 
 async fn run() {
-    let (connection, mut handle, _) = ethtool::new_connection().unwrap();
+    let (connection, handle, _) = ethtool::new_connection().unwrap();
     tokio::spawn(connection);
 
     match env::args().nth(1) {

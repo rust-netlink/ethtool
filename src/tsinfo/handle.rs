@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 
-use crate::{EthtoolHandle, EthtoolTsInfoGetRequest};
+use crate::{EthtoolHandle, EthtoolMessage, EthtoolTsInfoGetRequest};
 
+#[derive(Clone, Debug)]
 pub struct EthtoolTsInfoHandle(EthtoolHandle);
 
 impl EthtoolTsInfoHandle {
@@ -10,7 +11,7 @@ impl EthtoolTsInfoHandle {
     }
 
     /// Retrieve the ethtool timestamping capabilities of an interface
-    pub fn get(&mut self, iface_name: Option<&str>) -> EthtoolTsInfoGetRequest {
-        EthtoolTsInfoGetRequest::new(self.0.clone(), iface_name)
+    pub fn get(&self, message: EthtoolMessage) -> EthtoolTsInfoGetRequest {
+        EthtoolTsInfoGetRequest::new(self.0.clone(), message)
     }
 }

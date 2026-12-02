@@ -48,6 +48,7 @@ const ETHTOOL_A_IRQ_MODERATION_PKTS: u16 = 2;
 const ETHTOOL_A_IRQ_MODERATION_COMPS: u16 = 3;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
+#[non_exhaustive]
 pub enum EthtoolCoalesceIrqModerationAttr {
     Usec(u32),
     Pkts(u32),
@@ -100,6 +101,7 @@ impl<'a> Parseable<NlaBuffer<'a>> for EthtoolCoalesceIrqModerationAttr {
 }
 
 #[derive(Debug, PartialEq, Eq, Clone)]
+#[non_exhaustive]
 pub enum EthtoolCoalesceProfileAttr {
     IrqModeration(Vec<EthtoolCoalesceIrqModerationAttr>),
     Other(DefaultNla),
@@ -159,6 +161,7 @@ fn parse_profile_nlas(
 }
 
 #[derive(Debug, PartialEq, Eq, Clone)]
+#[non_exhaustive]
 pub enum EthtoolCoalesceAttr {
     Header(Vec<EthtoolHeader>),
     RxUsecs(u32),
