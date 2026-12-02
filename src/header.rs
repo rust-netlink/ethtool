@@ -2,7 +2,7 @@
 
 use netlink_packet_core::{
     append_u32, parse_string, parse_u32, DecodeError, DefaultNla, EncodeError,
-    ErrorContext, Nla, NlaBuffer, Parseable,
+    EncodeErrorKind, ErrorContext, Nla, NlaBuffer, Parseable,
 };
 
 pub(crate) const ALTIFNAMSIZ: usize = 128;
@@ -34,7 +34,7 @@ impl Nla for EthtoolHeader {
                 append_u32(out, *value);
             }
             Self::DevName(s) => {
-                append_zero_ended_string(out, s, ALTIFNAMSIZ);
+                append_zero_ended_string(out, s, ALTIFNAMSIZ)?;
             }
             Self::Other(ref attr) => attr.emit_value(out)?,
         }
@@ -65,9 +65,49 @@ impl<'a> Parseable<NlaBuffer<'a>> for EthtoolHeader {
     }
 }
 
-fn append_zero_ended_string(out: &mut Vec<u8>, src: &str, max_size: usize) {
-    let mut bytes = src.as_bytes().to_vec();
-    bytes.push(0);
-    let len = bytes.len().min(max_size);
-    out.extend_from_slice(&bytes[..len]);
+fn append_zero_ended_string(
+    out: &mut Vec<u8>,
+    src: &str,
+    max_size: usize,
+) -> Result<(), EncodeError> {
+    let bytes = src.as_bytes();
+    if bytes.contains(&0) {
+        return Err(EncodeError::new(
+            EncodeErrorKind::InvalidValue,
+            "interface name contains a NUL byte",
+        ));
+    }
+    if bytes.len() + 1 > max_size {
+        return Err(EncodeError::too_large(format!(
+            "interface name is {} bytes, the maximum is {} bytes",
+            bytes.len(),
+            max_size - 1
+        )));
+    }
+    out.extend_from_slice(bytes);
+    out.push(0);
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dev_name_rejects_nul_byte() {
+        let header = EthtoolHeader::DevName("eth0\0eth1".to_string());
+        let mut out = Vec::new();
+
+        assert!(header.emit(&mut out).is_err());
+        assert!(out.is_empty());
+    }
+
+    #[test]
+    fn dev_name_rejects_name_that_does_not_fit() {
+        let header = EthtoolHeader::DevName("a".repeat(ALTIFNAMSIZ));
+        let mut out = Vec::new();
+
+        assert!(header.emit(&mut out).is_err());
+        assert!(out.is_empty());
+    }
 }
