@@ -129,17 +129,17 @@ impl<'a> Parseable<NlaBuffer<'a>> for EthtoolPauseAttr {
             ETHTOOL_A_PAUSE_AUTONEG => Self::AutoNeg(
                 parse_u8(payload)
                     .context("invalid ETHTOOL_A_PAUSE_AUTONEG value")?
-                    == 1,
+                    != 0,
             ),
             ETHTOOL_A_PAUSE_RX => Self::Rx(
                 parse_u8(payload)
                     .context("invalid ETHTOOL_A_PAUSE_RX value")?
-                    == 1,
+                    != 0,
             ),
             ETHTOOL_A_PAUSE_TX => Self::Tx(
                 parse_u8(payload)
                     .context("invalid ETHTOOL_A_PAUSE_TX value")?
-                    == 1,
+                    != 0,
             ),
             ETHTOOL_A_PAUSE_STATS => {
                 let mut nlas = Vec::new();
@@ -172,4 +172,20 @@ pub(crate) fn parse_pause_nlas(
         nlas.push(EthtoolAttr::Pause(parsed));
     }
     Ok(nlas)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn any_nonzero_boolean_value_is_true() {
+        let raw = [5, 0, 2, 0, 2, 0, 0, 0];
+        let nla = NlaBuffer::new(&raw).unwrap();
+
+        assert_eq!(
+            EthtoolPauseAttr::parse(&nla).unwrap(),
+            EthtoolPauseAttr::AutoNeg(true)
+        );
+    }
 }

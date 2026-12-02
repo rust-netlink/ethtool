@@ -118,7 +118,7 @@ impl<'a> Parseable<NlaBuffer<'a>> for EthtoolLinkModeAttr {
             ETHTOOL_A_LINKMODES_AUTONEG => Self::Autoneg(
                 parse_u8(payload)
                     .context("Invalid ETHTOOL_A_LINKMODES_AUTONEG value")?
-                    == 1,
+                    != 0,
             ),
 
             ETHTOOL_A_LINKMODES_OURS => Self::Ours(
@@ -169,4 +169,20 @@ pub(crate) fn parse_link_mode_nlas(
         nlas.push(EthtoolAttr::LinkMode(parsed));
     }
     Ok(nlas)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn any_nonzero_boolean_value_is_true() {
+        let raw = [5, 0, 2, 0, 2, 0, 0, 0];
+        let nla = NlaBuffer::new(&raw).unwrap();
+
+        assert_eq!(
+            EthtoolLinkModeAttr::parse(&nla).unwrap(),
+            EthtoolLinkModeAttr::Autoneg(true)
+        );
+    }
 }

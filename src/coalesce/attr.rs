@@ -343,13 +343,13 @@ impl<'a> Parseable<NlaBuffer<'a>> for EthtoolCoalesceAttr {
             ETHTOOL_A_COALESCE_USE_ADAPTIVE_RX => Self::UseAdaptiveRx(
                 parse_u8(payload).context(
                     "Invalid ETHTOOL_A_COALESCE_USE_ADAPTIVE_RX value",
-                )? == 1,
+                )? != 0,
             ),
 
             ETHTOOL_A_COALESCE_USE_ADAPTIVE_TX => Self::UseAdaptiveTx(
                 parse_u8(payload).context(
                     "Invalid ETHTOOL_A_COALESCE_USE_ADAPTIVE_TX value",
-                )? == 1,
+                )? != 0,
             ),
 
             ETHTOOL_A_COALESCE_PKT_RATE_LOW => Self::PktRateLow(
@@ -418,13 +418,13 @@ impl<'a> Parseable<NlaBuffer<'a>> for EthtoolCoalesceAttr {
             ETHTOOL_A_COALESCE_USE_CQE_MODE_TX => Self::UseCqeModeTx(
                 parse_u8(payload).context(
                     "Invalid ETHTOOL_A_COALESCE_USE_CQE_MODE_TX value",
-                )? == 1,
+                )? != 0,
             ),
 
             ETHTOOL_A_COALESCE_USE_CQE_MODE_RX => Self::UseCqeModeRx(
                 parse_u8(payload).context(
                     "Invalid ETHTOOL_A_COALESCE_USE_CQE_MODE_RX value",
-                )? == 1,
+                )? != 0,
             ),
 
             ETHTOOL_A_COALESCE_TX_AGGR_MAX_BYTES => {
@@ -483,4 +483,20 @@ pub(crate) fn parse_coalesce_nlas(
         nlas.push(EthtoolAttr::Coalesce(parsed));
     }
     Ok(nlas)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn any_nonzero_boolean_value_is_true() {
+        let raw = [5, 0, 11, 0, 2, 0, 0, 0];
+        let nla = NlaBuffer::new(&raw).unwrap();
+
+        assert_eq!(
+            EthtoolCoalesceAttr::parse(&nla).unwrap(),
+            EthtoolCoalesceAttr::UseAdaptiveRx(true)
+        );
+    }
 }
