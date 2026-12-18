@@ -65,6 +65,6 @@ pub use netlink_proto as proto;
 pub use netlink_proto::sys;
 
 // Compile the examples of the README as doc tests.
-#[cfg(doctest)]
+#[cfg(all(doctest, feature = "tokio_socket"))]
 #[doc = include_str!("../README.md")]
 struct ReadmeDoctests;
