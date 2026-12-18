@@ -14,6 +14,10 @@ settings through the ethtool generic netlink protocol.
 - Query `execute()` methods return a fallible stream of
   `EthtoolMessage` values. Set `execute()` methods return
   `Result<(), EthtoolError>`.
+- Only pause provides parsed configuration helpers (`get_pause()`,
+  `dump_pause()`, and `apply_pause()`). Other subsystems use low-level
+  query and set requests; their query replies are `EthtoolMessage` values
+  whose attributes are exposed through `EthtoolAttr`.
 - Handles are cheap to clone and do not require `&mut self`.
 - Request execution validates that the message command matches the handle.
 - Packet types such as `EthtoolMessage`, `EthtoolAttr`, and

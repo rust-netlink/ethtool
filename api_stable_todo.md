@@ -65,9 +65,6 @@ Patterns to retain from the current ethtool API:
   writes, but the crate currently exposes only pause and channel set.
 - [ ] Add parsed configuration and apply support for the remaining set
   operations, following the pause pilot. This is additive.
-- [ ] Add high-level get wrappers for subsystems other than pause, or
-  document that low-level query requests return `EthtoolMessage`. This is
-  additive.
 - [ ] Add `Display` implementations for commands and modes where textual
   output is useful. This is additive.
 

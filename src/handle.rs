@@ -20,6 +20,12 @@ use crate::{
     EthtoolTsInfoAttr, EthtoolTsInfoHandle,
 };
 
+/// Entry point for ethtool generic netlink requests.
+///
+/// The subsystem accessors build typed requests. Only the pause helpers
+/// (`get_pause()` and `dump_pause()`) return parsed configuration; other
+/// subsystem queries are low-level and yield [`EthtoolMessage`] replies whose
+/// attributes are inspected through [`EthtoolAttr`].
 #[derive(Clone, Debug)]
 pub struct EthtoolHandle {
     handle: GenetlinkHandle,
