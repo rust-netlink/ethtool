@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MIT
 
-use super::attr::{EthtoolPauseAttr, EthtoolPauseStatAttr};
 use crate::{
-    header::ALTIFNAMSIZ, EthtoolAttr, EthtoolError, EthtoolHeader,
-    EthtoolMessage, EthtoolPauseSet,
+    EthtoolAttr, EthtoolError, EthtoolHeaderAttr, EthtoolMacStatsSrc,
+    EthtoolMessage, EthtoolPauseAttr, EthtoolPauseSet, EthtoolPauseStatAttr,
 };
+
+const ALTIFNAMSIZ: usize = 128;
 
 /// Pause configuration of one interface, as `ethtool -a` reports it.
 ///
@@ -31,34 +32,34 @@ pub struct EthtoolPauseParsed {
     pub tx_frames: Option<u64>,
     /// Read-only, ignored by [EthtoolPauseParsed::build].
     pub tx_pause_storm_events: Option<u64>,
-    /// Source of the statistics, `ETHTOOL_MAC_STATS_SRC_*`.
-    pub stats_src: Option<u32>,
+    /// Source of the statistics.
+    pub stats_src: Option<EthtoolMacStatsSrc>,
 }
 
 impl From<EthtoolMessage> for EthtoolPauseParsed {
     fn from(msg: EthtoolMessage) -> Self {
         let mut parsed = Self::default();
-        for nla in msg.nlas {
-            match nla {
+        for attr in msg.attrs {
+            match attr {
                 EthtoolAttr::Pause(pause_attr) => match pause_attr {
                     EthtoolPauseAttr::Header(headers) => {
                         for header in headers {
                             match header {
-                                EthtoolHeader::DevIndex(index) => {
+                                EthtoolHeaderAttr::DevIndex(index) => {
                                     parsed.iface_index = Some(index)
                                 }
-                                EthtoolHeader::DevName(name) => {
+                                EthtoolHeaderAttr::DevName(name) => {
                                     parsed.iface_name = Some(name)
                                 }
-                                _ => {
+                                other => {
                                     log::debug!(
-                                        "Unsupported pause header {header:?}"
+                                        "Unsupported pause header {other:?}"
                                     );
                                 }
                             }
                         }
                     }
-                    EthtoolPauseAttr::AutoNeg(value) => {
+                    EthtoolPauseAttr::Autoneg(value) => {
                         parsed.autoneg = Some(value)
                     }
                     EthtoolPauseAttr::Rx(value) => parsed.rx = Some(value),
@@ -66,19 +67,19 @@ impl From<EthtoolMessage> for EthtoolPauseParsed {
                     EthtoolPauseAttr::Stats(stats) => {
                         for stat in stats {
                             match stat {
-                                EthtoolPauseStatAttr::Rx(value) => {
+                                EthtoolPauseStatAttr::RxFrames(value) => {
                                     parsed.rx_frames = Some(value)
                                 }
-                                EthtoolPauseStatAttr::Tx(value) => {
+                                EthtoolPauseStatAttr::TxFrames(value) => {
                                     parsed.tx_frames = Some(value)
                                 }
                                 EthtoolPauseStatAttr::TxPauseStormEvents(
                                     value,
                                 ) => parsed.tx_pause_storm_events = Some(value),
-                                EthtoolPauseStatAttr::Other(nla) => {
+                                other => {
                                     log::debug!(
                                         "Unsupported pause stat attribute \
-                                         {nla:?}"
+                                         {other:?}"
                                     );
                                 }
                             }
@@ -87,11 +88,11 @@ impl From<EthtoolMessage> for EthtoolPauseParsed {
                     EthtoolPauseAttr::StatsSrc(value) => {
                         parsed.stats_src = Some(value)
                     }
-                    EthtoolPauseAttr::Other(nla) => {
-                        log::debug!("Unsupported EthtoolPauseAttr {nla:?}");
+                    other => {
+                        log::debug!("Unsupported EthtoolPauseAttr {other:?}");
                     }
                 },
-                nla => log::debug!("Unsupported EthtoolAttr {nla:?}"),
+                other => log::debug!("Unsupported EthtoolAttr {other:?}"),
             }
         }
         parsed
@@ -154,6 +155,160 @@ impl EthtoolPauseParsed {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::EthtoolCmd;
+    use netlink_packet_core::{Emitable, ParseableParametrized};
+    use netlink_packet_generic::GenlHeader;
+
+    /// Parse a captured generic netlink payload (starting at the generic
+    /// netlink header, the 16 bytes netlink header having been stripped) and
+    /// verify it can be emitted back byte for byte.
+    fn parse_and_round_trip(raw: &[u8]) -> EthtoolMessage {
+        let header = GenlHeader::parse(raw).unwrap();
+        let msg = EthtoolMessage::parse_with_param(&raw[4..], header).unwrap();
+        let mut buffer = Vec::new();
+        header.emit(&mut buffer).unwrap();
+        msg.emit(&mut buffer).unwrap();
+        assert_eq!(buffer, raw);
+        msg
+    }
+
+    #[test]
+    fn test_parsing_pause_netdevsim() {
+        let raw: Vec<u8> = vec![
+            0x16, 0x01, 0x00, 0x00, 0x18, 0x00, 0x01, 0x80, 0x08, 0x00, 0x01,
+            0x00, 0xa3, 0x00, 0x00, 0x00, 0x09, 0x00, 0x02, 0x00, 0x73, 0x69,
+            0x6d, 0x30, 0x00, 0x00, 0x00, 0x00, 0x05, 0x00, 0x02, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x05, 0x00, 0x03, 0x00, 0x01, 0x00, 0x00, 0x00,
+            0x05, 0x00, 0x04, 0x00, 0x01, 0x00, 0x00, 0x00,
+        ];
+
+        // ethtool -a sim0 after ethtool -A sim0 autoneg off rx on tx on
+        let msg = parse_and_round_trip(&raw);
+
+        assert_eq!(
+            msg,
+            EthtoolMessage::new(
+                EthtoolCmd::PauseGetReply,
+                vec![
+                    EthtoolAttr::Pause(EthtoolPauseAttr::Header(vec![
+                        EthtoolHeaderAttr::DevIndex(163),
+                        EthtoolHeaderAttr::DevName("sim0".to_string()),
+                    ])),
+                    EthtoolAttr::Pause(EthtoolPauseAttr::Autoneg(false)),
+                    EthtoolAttr::Pause(EthtoolPauseAttr::Rx(true)),
+                    EthtoolAttr::Pause(EthtoolPauseAttr::Tx(true)),
+                ],
+            )
+        );
+
+        let parsed = EthtoolPauseParsed::from(msg);
+
+        assert_eq!(
+            parsed,
+            EthtoolPauseParsed {
+                iface_name: Some("sim0".to_string()),
+                iface_index: Some(163),
+                autoneg: Some(false),
+                rx: Some(true),
+                tx: Some(true),
+                ..Default::default()
+            }
+        );
+    }
+
+    #[test]
+    fn test_parsing_pause_stats_netdevsim() {
+        let raw: Vec<u8> = vec![
+            0x16, 0x01, 0x00, 0x00, 0x18, 0x00, 0x01, 0x80, 0x08, 0x00, 0x01,
+            0x00, 0xa3, 0x00, 0x00, 0x00, 0x09, 0x00, 0x02, 0x00, 0x73, 0x69,
+            0x6d, 0x30, 0x00, 0x00, 0x00, 0x00, 0x05, 0x00, 0x02, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x05, 0x00, 0x03, 0x00, 0x01, 0x00, 0x00, 0x00,
+            0x05, 0x00, 0x04, 0x00, 0x01, 0x00, 0x00, 0x00, 0x08, 0x00, 0x06,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x1c, 0x00, 0x05, 0x80, 0x0c, 0x00,
+            0x02, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0c,
+            0x00, 0x03, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        ];
+
+        // ethtool -a --include-statistics sim0
+        let msg = parse_and_round_trip(&raw);
+
+        assert_eq!(
+            msg,
+            EthtoolMessage::new(
+                EthtoolCmd::PauseGetReply,
+                vec![
+                    EthtoolAttr::Pause(EthtoolPauseAttr::Header(vec![
+                        EthtoolHeaderAttr::DevIndex(163),
+                        EthtoolHeaderAttr::DevName("sim0".to_string()),
+                    ])),
+                    EthtoolAttr::Pause(EthtoolPauseAttr::Autoneg(false)),
+                    EthtoolAttr::Pause(EthtoolPauseAttr::Rx(true)),
+                    EthtoolAttr::Pause(EthtoolPauseAttr::Tx(true)),
+                    EthtoolAttr::Pause(EthtoolPauseAttr::StatsSrc(
+                        EthtoolMacStatsSrc::Aggregate
+                    )),
+                    EthtoolAttr::Pause(EthtoolPauseAttr::Stats(vec![
+                        EthtoolPauseStatAttr::TxFrames(2),
+                        EthtoolPauseStatAttr::RxFrames(1),
+                    ])),
+                ],
+            )
+        );
+
+        let parsed = EthtoolPauseParsed::from(msg);
+
+        assert_eq!(
+            parsed,
+            EthtoolPauseParsed {
+                iface_name: Some("sim0".to_string()),
+                iface_index: Some(163),
+                autoneg: Some(false),
+                rx: Some(true),
+                tx: Some(true),
+                rx_frames: Some(1),
+                tx_frames: Some(2),
+                stats_src: Some(EthtoolMacStatsSrc::Aggregate),
+                ..Default::default()
+            }
+        );
+    }
+
+    #[test]
+    fn test_building_pause_set_netdevsim() {
+        // Kernel reply to `ethtool -a sim0` with the configuration below
+        // applied, captured with an nlmon device on Linux 7.3.
+        let raw_reply: Vec<u8> = vec![
+            0x16, 0x01, 0x00, 0x00, 0x18, 0x00, 0x01, 0x80, 0x08, 0x00, 0x01,
+            0x00, 0xa3, 0x00, 0x00, 0x00, 0x09, 0x00, 0x02, 0x00, 0x73, 0x69,
+            0x6d, 0x30, 0x00, 0x00, 0x00, 0x00, 0x05, 0x00, 0x02, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x05, 0x00, 0x03, 0x00, 0x01, 0x00, 0x00, 0x00,
+            0x05, 0x00, 0x04, 0x00, 0x01, 0x00, 0x00, 0x00,
+        ];
+
+        let parsed = EthtoolPauseParsed::from(parse_and_round_trip(&raw_reply));
+
+        // Request of `ethtool -A sim0 autoneg off rx on tx on`, captured with
+        // an nlmon device on Linux 7.3. The kernel resolves the interface
+        // from the name, the device index of the reply is not part of the
+        // request.
+        let raw_request: Vec<u8> = vec![
+            0x16, 0x01, 0x00, 0x00, 0x10, 0x00, 0x01, 0x80, 0x09, 0x00, 0x02,
+            0x00, 0x73, 0x69, 0x6d, 0x30, 0x00, 0x00, 0x00, 0x00, 0x05, 0x00,
+            0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x00, 0x03, 0x00, 0x01,
+            0x00, 0x00, 0x00, 0x05, 0x00, 0x04, 0x00, 0x01, 0x00, 0x00, 0x00,
+        ];
+
+        let msg = parsed.build().unwrap();
+        let header = GenlHeader {
+            cmd: EthtoolCmd::PauseSet.into(),
+            version: 1,
+        };
+        let mut buffer = Vec::new();
+        header.emit(&mut buffer).unwrap();
+        msg.emit(&mut buffer).unwrap();
+
+        assert_eq!(buffer, raw_request);
+    }
 
     #[test]
     fn build_uses_iface_name_when_both_are_defined() {
@@ -167,9 +322,9 @@ mod tests {
         let msg = parsed.build().unwrap();
 
         assert_eq!(
-            msg.nlas,
+            msg.attrs,
             vec![EthtoolAttr::Pause(EthtoolPauseAttr::Header(vec![
-                EthtoolHeader::DevName("eth1".to_string())
+                EthtoolHeaderAttr::DevName("eth1".to_string())
             ]))]
         );
     }
@@ -184,9 +339,9 @@ mod tests {
         let msg = parsed.build().unwrap();
 
         assert_eq!(
-            msg.nlas,
+            msg.attrs,
             vec![EthtoolAttr::Pause(EthtoolPauseAttr::Header(vec![
-                EthtoolHeader::DevIndex(3)
+                EthtoolHeaderAttr::DevIndex(3)
             ]))]
         );
     }
@@ -234,19 +389,19 @@ mod tests {
             rx_frames: Some(1),
             tx_frames: Some(2),
             tx_pause_storm_events: Some(3),
-            stats_src: Some(1),
+            stats_src: Some(EthtoolMacStatsSrc::Emac),
             ..Default::default()
         };
 
         let msg = parsed.build().unwrap();
 
         assert_eq!(
-            msg.nlas,
+            msg.attrs,
             vec![
                 EthtoolAttr::Pause(EthtoolPauseAttr::Header(vec![
-                    EthtoolHeader::DevName("eth1".to_string())
+                    EthtoolHeaderAttr::DevName("eth1".to_string())
                 ])),
-                EthtoolAttr::Pause(EthtoolPauseAttr::AutoNeg(true)),
+                EthtoolAttr::Pause(EthtoolPauseAttr::Autoneg(true)),
             ]
         );
     }

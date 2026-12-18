@@ -16,9 +16,12 @@ settings through the ethtool generic netlink protocol.
   `Result<(), EthtoolError>`.
 - Handles are cheap to clone and do not require `&mut self`.
 - Request execution validates that the message command matches the handle.
-- `EthtoolMessageBuilder::header_flags()` can request verbose bitsets or
-  other ethtool header flags. Without it, replies use the kernel's default
-  representation.
+- Packet types such as `EthtoolMessage`, `EthtoolAttr`, and
+  `EthtoolHeaderAttr` come from `netlink-packet-ethtool` and are re-exported
+  from the crate root (also available as `ethtool::packet_ethtool`).
+- `EthtoolMessageBuilder::header_flags()` accepts `EthtoolHeaderFlags` to
+  request verbose bitsets or other ethtool header flags. Without it, replies
+  use the kernel's default representation.
 - `EthtoolPauseParsed` is `#[non_exhaustive]`. Build one with
   `Default::default()` and assign the required properties.
 - A pause property holding `None` is not emitted by

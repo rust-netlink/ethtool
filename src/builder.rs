@@ -3,8 +3,9 @@
 use std::marker::PhantomData;
 
 use crate::{
-    EthtoolAttr, EthtoolChannelAttr, EthtoolCmd, EthtoolHeader, EthtoolMessage,
-    EthtoolModuleEEPROMAttr, EthtoolPauseAttr,
+    EthtoolAttr, EthtoolChannelAttr, EthtoolCmd, EthtoolHeaderAttr,
+    EthtoolHeaderFlags, EthtoolMessage, EthtoolModuleEepromAttr,
+    EthtoolPauseAttr,
 };
 
 /// Helper struct for building [`EthtoolMessage`].
@@ -17,8 +18,8 @@ use crate::{
 #[must_use]
 pub struct EthtoolMessageBuilder<T> {
     cmd: EthtoolCmd,
-    header: Vec<EthtoolHeader>,
-    nlas: Vec<EthtoolAttr>,
+    header: Vec<EthtoolHeaderAttr>,
+    attrs: Vec<EthtoolAttr>,
     marker: PhantomData<T>,
 }
 
@@ -27,53 +28,50 @@ impl<T> EthtoolMessageBuilder<T> {
         Self {
             cmd,
             header: Vec::new(),
-            nlas: Vec::new(),
+            attrs: Vec::new(),
             marker: PhantomData,
         }
     }
 
     /// Set the target interface name in the ethtool request header.
     pub fn dev_name(mut self, name: impl Into<String>) -> Self {
-        self.set_header_identity(EthtoolHeader::DevName(name.into()));
+        self.set_header_identity(EthtoolHeaderAttr::DevName(name.into()));
         self
     }
 
     /// Set the target interface index in the ethtool request header.
     pub fn dev_index(mut self, ifindex: u32) -> Self {
-        self.set_header_identity(EthtoolHeader::DevIndex(ifindex));
+        self.set_header_identity(EthtoolHeaderAttr::DevIndex(ifindex));
         self
     }
 
     /// Set the `ETHTOOL_A_HEADER_FLAGS` request header value.
-    pub fn header_flags(mut self, flags: u32) -> Self {
+    pub fn header_flags(mut self, flags: EthtoolHeaderFlags) -> Self {
         self.header
-            .retain(|header| !matches!(header, EthtoolHeader::Flags(_)));
-        self.header.push(EthtoolHeader::Flags(flags));
+            .retain(|header| !matches!(header, EthtoolHeaderAttr::Flags(_)));
+        self.header.push(EthtoolHeaderAttr::Flags(flags));
         self
     }
 
     /// Append an arbitrary netlink attribute to the message.
     pub fn append_nla(mut self, nla: EthtoolAttr) -> Self {
-        self.nlas.push(nla);
+        self.attrs.push(nla);
         self
     }
 
     /// Build the ethtool message.
     pub fn build(self) -> EthtoolMessage {
-        let mut nlas = Vec::with_capacity(self.nlas.len() + 1);
-        nlas.push(header_attr(self.cmd, self.header));
-        nlas.extend(self.nlas);
-        EthtoolMessage {
-            cmd: self.cmd,
-            nlas,
-        }
+        let mut attrs = Vec::with_capacity(self.attrs.len() + 1);
+        attrs.push(header_attr(self.cmd, self.header));
+        attrs.extend(self.attrs);
+        EthtoolMessage::new(self.cmd, attrs)
     }
 
-    fn set_header_identity(&mut self, identity: EthtoolHeader) {
+    fn set_header_identity(&mut self, identity: EthtoolHeaderAttr) {
         if let Some(index) = self.header.iter().position(|header| {
             matches!(
                 header,
-                EthtoolHeader::DevIndex(_) | EthtoolHeader::DevName(_)
+                EthtoolHeaderAttr::DevIndex(_) | EthtoolHeaderAttr::DevName(_)
             )
         }) {
             self.header[index] = identity;
@@ -83,7 +81,7 @@ impl<T> EthtoolMessageBuilder<T> {
     }
 }
 
-fn header_attr(cmd: EthtoolCmd, header: Vec<EthtoolHeader>) -> EthtoolAttr {
+fn header_attr(cmd: EthtoolCmd, header: Vec<EthtoolHeaderAttr>) -> EthtoolAttr {
     match cmd {
         EthtoolCmd::PauseGet | EthtoolCmd::PauseSet => {
             EthtoolAttr::Pause(EthtoolPauseAttr::Header(header))
@@ -109,20 +107,12 @@ fn header_attr(cmd: EthtoolCmd, header: Vec<EthtoolHeader>) -> EthtoolAttr {
         EthtoolCmd::ChannelGet | EthtoolCmd::ChannelSet => {
             EthtoolAttr::Channel(EthtoolChannelAttr::Header(header))
         }
-        EthtoolCmd::ModuleEEPROMGet => {
-            EthtoolAttr::ModuleEEPROM(EthtoolModuleEEPROMAttr::Header(header))
+        EthtoolCmd::ModuleEepromGet => {
+            EthtoolAttr::ModuleEeprom(EthtoolModuleEepromAttr::Header(header))
         }
-        EthtoolCmd::PauseGetReply
-        | EthtoolCmd::FeatureGetReply
-        | EthtoolCmd::LinkModeGetReply
-        | EthtoolCmd::RingGetReply
-        | EthtoolCmd::CoalesceGetReply
-        | EthtoolCmd::TsInfoGetReply
-        | EthtoolCmd::FecGetReply
-        | EthtoolCmd::ChannelGetReply
-        | EthtoolCmd::ModuleEEPROMGetReply => {
-            unreachable!("reply commands are never built as requests")
-        }
+        _ => unreachable!(
+            "reply or unknown commands are never built as requests"
+        ),
     }
 }
 
@@ -210,13 +200,13 @@ define_message_type!(
 define_message_type!(
     /// Build an `ETHTOOL_MSG_MODULE_EEPROM_GET` request.
     EthtoolModuleEEPROMGet,
-    ModuleEEPROMGet
+    ModuleEepromGet
 );
 
 impl EthtoolMessageBuilder<EthtoolPauseSet> {
     /// Set pause auto-negotiation.
     pub fn autoneg(self, enabled: bool) -> Self {
-        self.append_nla(EthtoolAttr::Pause(EthtoolPauseAttr::AutoNeg(enabled)))
+        self.append_nla(EthtoolAttr::Pause(EthtoolPauseAttr::Autoneg(enabled)))
     }
 
     /// Set RX pause frames.
@@ -263,36 +253,36 @@ impl EthtoolMessageBuilder<EthtoolChannelSet> {
 impl EthtoolMessageBuilder<EthtoolModuleEEPROMGet> {
     /// Set the EEPROM read offset.
     pub fn offset(self, offset: u32) -> Self {
-        self.append_nla(EthtoolAttr::ModuleEEPROM(
-            EthtoolModuleEEPROMAttr::Offset(offset),
+        self.append_nla(EthtoolAttr::ModuleEeprom(
+            EthtoolModuleEepromAttr::Offset(offset),
         ))
     }
 
     /// Set the number of EEPROM bytes to read.
     pub fn length(self, length: u32) -> Self {
-        self.append_nla(EthtoolAttr::ModuleEEPROM(
-            EthtoolModuleEEPROMAttr::Length(length),
+        self.append_nla(EthtoolAttr::ModuleEeprom(
+            EthtoolModuleEepromAttr::Length(length),
         ))
     }
 
     /// Set the EEPROM page.
     pub fn page(self, page: u8) -> Self {
-        self.append_nla(EthtoolAttr::ModuleEEPROM(
-            EthtoolModuleEEPROMAttr::Page(page),
+        self.append_nla(EthtoolAttr::ModuleEeprom(
+            EthtoolModuleEepromAttr::Page(page),
         ))
     }
 
     /// Set the EEPROM bank.
     pub fn bank(self, bank: u8) -> Self {
-        self.append_nla(EthtoolAttr::ModuleEEPROM(
-            EthtoolModuleEEPROMAttr::Bank(bank),
+        self.append_nla(EthtoolAttr::ModuleEeprom(
+            EthtoolModuleEepromAttr::Bank(bank),
         ))
     }
 
     /// Set the EEPROM I2C address.
     pub fn i2c_address(self, address: u8) -> Self {
-        self.append_nla(EthtoolAttr::ModuleEEPROM(
-            EthtoolModuleEEPROMAttr::I2CAddress(address),
+        self.append_nla(EthtoolAttr::ModuleEeprom(
+            EthtoolModuleEepromAttr::I2cAddress(address),
         ))
     }
 }
@@ -301,7 +291,8 @@ impl EthtoolMessageBuilder<EthtoolModuleEEPROMGet> {
 mod tests {
     use super::*;
     use crate::{
-        EthtoolFeatureAttr, EthtoolModuleEEPROMAttr, EthtoolPauseAttr,
+        handle::is_dump, EthtoolChannelAttr, EthtoolFeatureAttr,
+        EthtoolModuleEepromAttr, EthtoolPauseAttr, EthtoolRingAttr,
     };
 
     #[test]
@@ -309,9 +300,9 @@ mod tests {
         let message = EthtoolPauseGet::new().build();
 
         assert_eq!(message.cmd, EthtoolCmd::PauseGet);
-        assert!(message.is_dump());
+        assert!(is_dump(&message));
         assert_eq!(
-            message.nlas,
+            message.attrs,
             vec![EthtoolAttr::Pause(EthtoolPauseAttr::Header(Vec::new()))]
         );
     }
@@ -319,15 +310,15 @@ mod tests {
     #[test]
     fn device_target_and_flags_are_added_to_the_header() {
         let message = EthtoolFeatureGet::new_with_name("eth0")
-            .header_flags(1)
+            .header_flags(EthtoolHeaderFlags::CompactBitsets)
             .build();
 
-        assert!(!message.is_dump());
+        assert!(!is_dump(&message));
         assert_eq!(
-            message.nlas,
+            message.attrs,
             vec![EthtoolAttr::Feature(EthtoolFeatureAttr::Header(vec![
-                EthtoolHeader::DevName("eth0".to_string()),
-                EthtoolHeader::Flags(1),
+                EthtoolHeaderAttr::DevName("eth0".to_string()),
+                EthtoolHeaderAttr::Flags(EthtoolHeaderFlags::CompactBitsets),
             ]))]
         );
     }
@@ -338,9 +329,9 @@ mod tests {
             EthtoolRingGet::new_with_name("eth0").dev_index(7).build();
 
         assert_eq!(
-            message.nlas,
-            vec![EthtoolAttr::Ring(crate::EthtoolRingAttr::Header(vec![
-                EthtoolHeader::DevIndex(7),
+            message.attrs,
+            vec![EthtoolAttr::Ring(EthtoolRingAttr::Header(vec![
+                EthtoolHeaderAttr::DevIndex(7),
             ]))]
         );
     }
@@ -356,10 +347,10 @@ mod tests {
 
         assert_eq!(message.cmd, EthtoolCmd::ChannelSet);
         assert_eq!(
-            message.nlas,
+            message.attrs,
             vec![
                 EthtoolAttr::Channel(EthtoolChannelAttr::Header(vec![
-                    EthtoolHeader::DevName("eth0".to_string()),
+                    EthtoolHeaderAttr::DevName("eth0".to_string()),
                 ])),
                 EthtoolAttr::Channel(EthtoolChannelAttr::RxCount(1)),
                 EthtoolAttr::Channel(EthtoolChannelAttr::TxCount(2)),
@@ -380,16 +371,16 @@ mod tests {
             .build();
 
         assert_eq!(
-            message.nlas,
+            message.attrs,
             vec![
-                EthtoolAttr::ModuleEEPROM(EthtoolModuleEEPROMAttr::Header(
-                    vec![EthtoolHeader::DevIndex(2)],
+                EthtoolAttr::ModuleEeprom(EthtoolModuleEepromAttr::Header(
+                    vec![EthtoolHeaderAttr::DevIndex(2)],
                 )),
-                EthtoolAttr::ModuleEEPROM(EthtoolModuleEEPROMAttr::Offset(10)),
-                EthtoolAttr::ModuleEEPROM(EthtoolModuleEEPROMAttr::Length(20)),
-                EthtoolAttr::ModuleEEPROM(EthtoolModuleEEPROMAttr::Page(1)),
-                EthtoolAttr::ModuleEEPROM(EthtoolModuleEEPROMAttr::Bank(2)),
-                EthtoolAttr::ModuleEEPROM(EthtoolModuleEEPROMAttr::I2CAddress(
+                EthtoolAttr::ModuleEeprom(EthtoolModuleEepromAttr::Offset(10)),
+                EthtoolAttr::ModuleEeprom(EthtoolModuleEepromAttr::Length(20)),
+                EthtoolAttr::ModuleEeprom(EthtoolModuleEepromAttr::Page(1)),
+                EthtoolAttr::ModuleEeprom(EthtoolModuleEepromAttr::Bank(2)),
+                EthtoolAttr::ModuleEeprom(EthtoolModuleEepromAttr::I2cAddress(
                     0x50
                 ),),
             ]

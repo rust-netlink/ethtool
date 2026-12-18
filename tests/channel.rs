@@ -10,7 +10,7 @@ mod common;
 
 use ethtool::{
     EthtoolAttr, EthtoolChannelAttr, EthtoolChannelGet, EthtoolChannelSet,
-    EthtoolCmd, EthtoolHeader,
+    EthtoolCmd, EthtoolHeaderAttr,
 };
 use futures_util::stream::StreamExt;
 
@@ -35,10 +35,11 @@ async fn query_channels_netdevsim() {
     assert_eq!(msgs.len(), 1);
     let ethtool_msg = &msgs[0];
     assert_eq!(ethtool_msg.cmd, EthtoolCmd::ChannelGetReply);
-    match &ethtool_msg.nlas[0] {
+    match &ethtool_msg.attrs[0] {
         EthtoolAttr::Channel(EthtoolChannelAttr::Header(headers)) => {
             assert!(
-                headers.contains(&EthtoolHeader::DevName(iface_name.clone())),
+                headers
+                    .contains(&EthtoolHeaderAttr::DevName(iface_name.clone())),
                 "unexpected channel header {headers:?}"
             );
         }

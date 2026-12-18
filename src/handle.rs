@@ -11,10 +11,13 @@ use netlink_packet_core::{
 use netlink_packet_generic::GenlMessage;
 
 use crate::{
-    EthtoolChannelHandle, EthtoolCmd, EthtoolCoalesceHandle, EthtoolError,
-    EthtoolFeatureHandle, EthtoolFecHandle, EthtoolLinkModeHandle,
-    EthtoolMessage, EthtoolModuleEEPROMHandle, EthtoolPauseHandle,
-    EthtoolRingHandle, EthtoolTsInfoHandle,
+    EthtoolAttr, EthtoolChannelAttr, EthtoolChannelHandle, EthtoolCmd,
+    EthtoolCoalesceAttr, EthtoolCoalesceHandle, EthtoolError,
+    EthtoolFeatureAttr, EthtoolFeatureHandle, EthtoolFecAttr, EthtoolFecHandle,
+    EthtoolHeaderAttr, EthtoolLinkModeAttr, EthtoolLinkModeHandle,
+    EthtoolMessage, EthtoolModuleEEPROMHandle, EthtoolModuleEepromAttr,
+    EthtoolPauseAttr, EthtoolPauseHandle, EthtoolRingAttr, EthtoolRingHandle,
+    EthtoolTsInfoAttr, EthtoolTsInfoHandle,
 };
 
 #[derive(Clone, Debug)]
@@ -112,7 +115,7 @@ pub(crate) fn ethtool_execute_get(
         )));
     }
 
-    let nl_header_flags = if ethtool_msg.is_dump() {
+    let nl_header_flags = if is_dump(&ethtool_msg) {
         // The NLM_F_ACK is required due to bug of kernel:
         //  https://bugzilla.redhat.com/show_bug.cgi?id=1953847
         // without `NLM_F_MULTI`, rust-netlink will not parse
@@ -176,6 +179,34 @@ fn validate_request_command(
     }
 }
 
+/// Whether `ethtool_msg` has no target interface and should be sent as a dump.
+pub(crate) fn is_dump(ethtool_msg: &EthtoolMessage) -> bool {
+    !ethtool_msg.attrs.iter().any(attr_has_device)
+}
+
+fn attr_has_device(attr: &EthtoolAttr) -> bool {
+    let headers = match attr {
+        EthtoolAttr::Pause(EthtoolPauseAttr::Header(headers))
+        | EthtoolAttr::Feature(EthtoolFeatureAttr::Header(headers))
+        | EthtoolAttr::LinkMode(EthtoolLinkModeAttr::Header(headers))
+        | EthtoolAttr::Ring(EthtoolRingAttr::Header(headers))
+        | EthtoolAttr::Coalesce(EthtoolCoalesceAttr::Header(headers))
+        | EthtoolAttr::TsInfo(EthtoolTsInfoAttr::Header(headers))
+        | EthtoolAttr::Fec(EthtoolFecAttr::Header(headers))
+        | EthtoolAttr::Channel(EthtoolChannelAttr::Header(headers))
+        | EthtoolAttr::ModuleEeprom(EthtoolModuleEepromAttr::Header(headers)) => {
+            headers
+        }
+        _ => return false,
+    };
+    headers.iter().any(|header| {
+        matches!(
+            header,
+            EthtoolHeaderAttr::DevIndex(_) | EthtoolHeaderAttr::DevName(_)
+        )
+    })
+}
+
 fn parse_netlink_message(
     message: Result<NetlinkMessage<GenlMessage<EthtoolMessage>>, EthtoolError>,
 ) -> Result<Option<EthtoolMessage>, EthtoolError> {
@@ -183,9 +214,11 @@ fn parse_netlink_message(
     let (header, payload) = message.into_parts();
     match payload {
         NetlinkPayload::InnerMessage(message) => Ok(Some(message.payload)),
-        NetlinkPayload::Error(error) if error.code.is_none() => Ok(None),
+        NetlinkPayload::Error(error) if error.code == 0 => Ok(None),
         NetlinkPayload::Error(error) => Err(EthtoolError::NetlinkError(error)),
-        NetlinkPayload::Done(done) if done.code == 0 => Ok(None),
+        NetlinkPayload::Done(done) if matches!(done.code, None | Some(0)) => {
+            Ok(None)
+        }
         NetlinkPayload::Done(done) => Err(EthtoolError::NetlinkDoneError(done)),
         payload => Err(EthtoolError::UnexpectedMessage(NetlinkMessage::new(
             header, payload,
@@ -210,9 +243,19 @@ mod tests {
     }
 
     #[test]
+    fn successful_ack_is_not_a_reply_item() {
+        let message = NetlinkMessage::new(
+            Default::default(),
+            NetlinkPayload::Error(Default::default()),
+        );
+
+        assert_eq!(parse_netlink_message(Ok(message)).unwrap(), None);
+    }
+
+    #[test]
     fn failed_done_is_reported() {
         let mut done = DoneMessage::default();
-        done.code = -22;
+        done.code = Some(-22);
         let message = NetlinkMessage::new(
             Default::default(),
             NetlinkPayload::Done(done.clone()),
@@ -226,10 +269,8 @@ mod tests {
 
     #[test]
     fn inner_message_is_unwrapped() {
-        let expected = EthtoolMessage {
-            cmd: EthtoolCmd::PauseGetReply,
-            nlas: Vec::new(),
-        };
+        let expected =
+            EthtoolMessage::new(EthtoolCmd::PauseGetReply, Vec::new());
         let message =
             NetlinkMessage::from(GenlMessage::from_payload(expected.clone()));
 

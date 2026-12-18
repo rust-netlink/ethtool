@@ -9,7 +9,7 @@
 mod common;
 
 use ethtool::{
-    EthtoolAttr, EthtoolCmd, EthtoolFecAttr, EthtoolFecGet, EthtoolHeader,
+    EthtoolAttr, EthtoolCmd, EthtoolFecAttr, EthtoolFecGet, EthtoolHeaderAttr,
 };
 use futures_util::stream::StreamExt;
 
@@ -32,10 +32,11 @@ async fn query_fec_netdevsim() {
     assert_eq!(msgs.len(), 1);
     let ethtool_msg = &msgs[0];
     assert_eq!(ethtool_msg.cmd, EthtoolCmd::FecGetReply);
-    match &ethtool_msg.nlas[0] {
+    match &ethtool_msg.attrs[0] {
         EthtoolAttr::Fec(EthtoolFecAttr::Header(headers)) => {
             assert!(
-                headers.contains(&EthtoolHeader::DevName(iface_name.clone())),
+                headers
+                    .contains(&EthtoolHeaderAttr::DevName(iface_name.clone())),
                 "unexpected FEC header {headers:?}"
             );
         }

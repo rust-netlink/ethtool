@@ -9,7 +9,7 @@
 mod common;
 
 use ethtool::{
-    EthtoolAttr, EthtoolCmd, EthtoolHeader, EthtoolRingAttr, EthtoolRingGet,
+    EthtoolAttr, EthtoolCmd, EthtoolHeaderAttr, EthtoolRingAttr, EthtoolRingGet,
 };
 use futures_util::stream::StreamExt;
 
@@ -32,10 +32,11 @@ async fn query_rings_netdevsim() {
     assert_eq!(msgs.len(), 1);
     let ethtool_msg = &msgs[0];
     assert_eq!(ethtool_msg.cmd, EthtoolCmd::RingGetReply);
-    match &ethtool_msg.nlas[0] {
+    match &ethtool_msg.attrs[0] {
         EthtoolAttr::Ring(EthtoolRingAttr::Header(headers)) => {
             assert!(
-                headers.contains(&EthtoolHeader::DevName(iface_name.clone())),
+                headers
+                    .contains(&EthtoolHeaderAttr::DevName(iface_name.clone())),
                 "unexpected ring header {headers:?}"
             );
         }
