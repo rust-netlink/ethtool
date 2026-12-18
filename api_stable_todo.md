@@ -10,10 +10,6 @@ are listed separately.
   before rc1 or explicitly defer it. The ethtool family has an
   `ETHTOOL_MCGRP_MONITOR` group, but there is no multicast connection or
   group API comparable to `wl-nl80211`.
-- [ ] Add public API compile tests like `wl-nl80211`: verify that public
-  dependency paths are re-exported, public request/builder types are
-  nameable, and connection constructors retain their documented error
-  type.
 - [ ] Settle generic attribute builder semantics. `wl-nl80211` provides
   `replace()`, `append()`, and `remove()` with deterministic sorting by
   attribute kind. Ethtool only has `append_nla()`, so repeated typed

@@ -54,6 +54,9 @@ pub use tsinfo::{EthtoolTsInfoGetRequest, EthtoolTsInfoHandle};
 
 pub(crate) use handle::{ethtool_execute_get, ethtool_execute_set};
 
+#[cfg(test)]
+mod tests;
+
 pub use genetlink;
 pub use netlink_packet_core as packet_core;
 pub use netlink_packet_ethtool as packet_ethtool;
