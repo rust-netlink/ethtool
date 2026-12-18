@@ -6,12 +6,12 @@ use std::{
 };
 
 use futures_util::stream::{FusedStream, Stream};
-use genetlink::{GenetlinkError, RawGenlMessage};
+use genetlink::RawGenlMessage;
 use netlink_packet_core::NetlinkMessage;
 use netlink_proto::{Connection, NetlinkUnsolicitedStream};
 use netlink_sys::{AsyncSocket, SocketAddr};
 
-use crate::EthtoolHandle;
+use crate::{EthtoolError, EthtoolHandle};
 
 /// A stream of unsolicited messages received from a netlink connection.
 ///
@@ -67,7 +67,7 @@ pub fn new_connection() -> Result<
         EthtoolHandle,
         NetlinkMessageStream,
     ),
-    GenetlinkError,
+    EthtoolError,
 > {
     new_connection_with_socket()
 }
@@ -79,7 +79,7 @@ pub fn new_connection_with_socket<S>() -> Result<
         EthtoolHandle,
         NetlinkMessageStream,
     ),
-    GenetlinkError,
+    EthtoolError,
 >
 where
     S: AsyncSocket,

@@ -6,11 +6,6 @@ are listed separately.
 
 ## Compared with `wl-nl80211`
 
-- [ ] Normalize connection constructor errors. `wl-nl80211` returns its
-  crate error from every connection constructor, while
-  `new_connection()` and `new_connection_with_socket()` currently return
-  `GenetlinkError` directly. Returning `EthtoolError` would stop exposing
-  a separate constructor error surface.
 - [ ] Decide whether to add generic-netlink multicast monitor support
   before rc1 or explicitly defer it. The ethtool family has an
   `ETHTOOL_MCGRP_MONITOR` group, but there is no multicast connection or
