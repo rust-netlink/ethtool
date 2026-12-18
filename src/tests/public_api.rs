@@ -3,17 +3,17 @@
 use std::any::type_name;
 
 use crate::{
-    genetlink, packet_core, packet_ethtool, packet_generic, proto, sys,
-    EthtoolAttr, EthtoolBit, EthtoolBitset, EthtoolBitsetValue,
-    EthtoolChannelAttr, EthtoolChannelGet, EthtoolChannelGetRequest,
-    EthtoolChannelHandle, EthtoolChannelSet, EthtoolChannelSetRequest,
-    EthtoolCmd, EthtoolCoalesceAttr, EthtoolCoalesceGet,
-    EthtoolCoalesceGetRequest, EthtoolCoalesceHandle,
-    EthtoolCoalesceIrqModerationAttr, EthtoolCoalesceProfileAttr, EthtoolError,
-    EthtoolFeatureAttr, EthtoolFeatureGet, EthtoolFeatureGetRequest,
-    EthtoolFeatureHandle, EthtoolFecAttr, EthtoolFecGet, EthtoolFecGetRequest,
-    EthtoolFecHandle, EthtoolFecMode, EthtoolFecStatAttr, EthtoolHandle,
-    EthtoolHeaderAttr, EthtoolHeaderFlags, EthtoolLinkModeAttr,
+    genl, packet_core, packet_ethtool, packet_generic, proto, sys, EthtoolAttr,
+    EthtoolBit, EthtoolBitset, EthtoolBitsetValue, EthtoolChannelAttr,
+    EthtoolChannelGet, EthtoolChannelGetRequest, EthtoolChannelHandle,
+    EthtoolChannelSet, EthtoolChannelSetRequest, EthtoolCmd,
+    EthtoolCoalesceAttr, EthtoolCoalesceGet, EthtoolCoalesceGetRequest,
+    EthtoolCoalesceHandle, EthtoolCoalesceIrqModerationAttr,
+    EthtoolCoalesceProfileAttr, EthtoolError, EthtoolFeatureAttr,
+    EthtoolFeatureGet, EthtoolFeatureGetRequest, EthtoolFeatureHandle,
+    EthtoolFecAttr, EthtoolFecGet, EthtoolFecGetRequest, EthtoolFecHandle,
+    EthtoolFecMode, EthtoolFecStatAttr, EthtoolHandle, EthtoolHeaderAttr,
+    EthtoolHeaderFlags, EthtoolLinkModeAttr,
     EthtoolLinkModeControllerSubordinateCfg,
     EthtoolLinkModeControllerSubordinateState, EthtoolLinkModeDuplex,
     EthtoolLinkModeGet, EthtoolLinkModeGetRequest, EthtoolLinkModeHandle,
@@ -30,11 +30,11 @@ use crate::{
 
 #[test]
 fn public_dependency_paths_are_reexported() {
-    let _ = type_name::<genetlink::RawGenlMessage>();
+    let _ = type_name::<genl::RawGenlMessage>();
     let _ = type_name::<packet_core::DefaultNla>();
     let _ = type_name::<packet_ethtool::EthtoolMessage>();
     let _ = type_name::<packet_generic::GenlMessage<EthtoolMessage>>();
-    let _ = type_name::<proto::Connection<genetlink::RawGenlMessage>>();
+    let _ = type_name::<proto::Connection<genl::RawGenlMessage>>();
     let _ = type_name::<sys::SocketAddr>();
 }
 
