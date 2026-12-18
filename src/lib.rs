@@ -57,7 +57,7 @@ pub(crate) use handle::{ethtool_execute_get, ethtool_execute_set};
 #[cfg(test)]
 mod tests;
 
-pub use genetlink;
+pub use genetlink as genl;
 pub use netlink_packet_core as packet_core;
 pub use netlink_packet_ethtool as packet_ethtool;
 pub use netlink_packet_generic as packet_generic;

@@ -27,7 +27,7 @@ pub use ethtool::EthtoolPauseStatAttr
 pub use ethtool::EthtoolRingAttr
 pub use ethtool::EthtoolTcpDataSplit
 pub use ethtool::EthtoolTsInfoAttr
-pub use ethtool::genetlink
+pub use ethtool::genl
 pub use ethtool::packet_core
 pub use ethtool::packet_ethtool
 pub use ethtool::packet_generic
