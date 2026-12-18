@@ -37,7 +37,30 @@ impl EthtoolPauseSetRequest {
     }
 
     /// Execute the request.
+    ///
+    /// Any optional kernel reply is discarded; use
+    /// [`EthtoolPauseSetRequest::execute_with_reply()`] to inspect it.
     pub async fn execute(self) -> Result<(), EthtoolError> {
+        let Self {
+            handle,
+            message,
+            flags,
+        } = self;
+        ethtool_execute_set(&handle, EthtoolCmd::PauseSet, message, flags)
+            .await
+            .map(|_| ())
+    }
+
+    /// Execute the request and return the optional kernel reply.
+    ///
+    /// Most `_SET` commands only send a netlink acknowledgement, so this
+    /// returns `Ok(None)`. Commands with an optional `_SET_REPLY`, such as
+    /// `ETHTOOL_MSG_FEATURES_SET` unless
+    /// [`EthtoolHeaderFlags::OmitReply`](crate::EthtoolHeaderFlags::OmitReply)
+    /// is set, return `Ok(Some(message))`.
+    pub async fn execute_with_reply(
+        self,
+    ) -> Result<Option<EthtoolMessage>, EthtoolError> {
         let Self {
             handle,
             message,

@@ -92,6 +92,7 @@ impl core::marker::Copy for ethtool::EthtoolChannelSet
 pub struct ethtool::EthtoolChannelSetRequest
 impl ethtool::EthtoolChannelSetRequest
 pub async fn ethtool::EthtoolChannelSetRequest::execute(self) -> core::result::Result<(), ethtool::EthtoolError>
+pub async fn ethtool::EthtoolChannelSetRequest::execute_with_reply(self) -> core::result::Result<core::option::Option<netlink_packet_ethtool::message::EthtoolMessage>, ethtool::EthtoolError>
 pub fn ethtool::EthtoolChannelSetRequest::message_mut(&mut self) -> &mut netlink_packet_ethtool::message::EthtoolMessage
 pub fn ethtool::EthtoolChannelSetRequest::set_flags(self, u16) -> Self
 impl core::clone::Clone for ethtool::EthtoolChannelSetRequest
@@ -356,6 +357,7 @@ impl core::marker::Copy for ethtool::EthtoolPauseSet
 pub struct ethtool::EthtoolPauseSetRequest
 impl ethtool::EthtoolPauseSetRequest
 pub async fn ethtool::EthtoolPauseSetRequest::execute(self) -> core::result::Result<(), ethtool::EthtoolError>
+pub async fn ethtool::EthtoolPauseSetRequest::execute_with_reply(self) -> core::result::Result<core::option::Option<netlink_packet_ethtool::message::EthtoolMessage>, ethtool::EthtoolError>
 pub fn ethtool::EthtoolPauseSetRequest::message_mut(&mut self) -> &mut netlink_packet_ethtool::message::EthtoolMessage
 pub fn ethtool::EthtoolPauseSetRequest::set_flags(self, u16) -> Self
 impl core::clone::Clone for ethtool::EthtoolPauseSetRequest
