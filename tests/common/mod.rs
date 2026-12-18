@@ -23,10 +23,7 @@ pub fn is_skippable(err: &EthtoolError) -> bool {
     let EthtoolError::NetlinkError(nl_err) = err else {
         return false;
     };
-    matches!(
-        nl_err.code.map(|code| code.get()),
-        Some(code) if code == -EOPNOTSUPP || code == -EPERM
-    )
+    nl_err.code == -EOPNOTSUPP || nl_err.code == -EPERM
 }
 
 /// Name of the first netdevsim interface, or `None` when netdevsim is not

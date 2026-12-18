@@ -5,37 +5,31 @@ use std::{
     task::{Context, Poll},
 };
 
-use futures_channel::mpsc::UnboundedReceiver;
 use futures_util::stream::{FusedStream, Stream};
 use genetlink::{GenetlinkError, RawGenlMessage};
 use netlink_packet_core::NetlinkMessage;
-use netlink_proto::Connection;
+use netlink_proto::{Connection, NetlinkUnsolicitedStream};
 use netlink_sys::{AsyncSocket, SocketAddr};
 
 use crate::EthtoolHandle;
 
 /// A stream of unsolicited messages received from a netlink connection.
 ///
-/// This type hides the underlying channel implementation so that the crate
+/// This type hides the underlying stream implementation so that the crate
 /// can change it without breaking the public API.
 #[derive(Debug)]
 pub struct NetlinkMessageStream {
-    receiver: UnboundedReceiver<(NetlinkMessage<RawGenlMessage>, SocketAddr)>,
+    inner: NetlinkUnsolicitedStream<RawGenlMessage>,
 }
 
 impl NetlinkMessageStream {
-    fn new(
-        receiver: UnboundedReceiver<(
-            NetlinkMessage<RawGenlMessage>,
-            SocketAddr,
-        )>,
-    ) -> Self {
-        Self { receiver }
+    fn new(inner: NetlinkUnsolicitedStream<RawGenlMessage>) -> Self {
+        Self { inner }
     }
 
     /// Close the receiving half of the stream.
     pub fn close(&mut self) {
-        self.receiver.close();
+        self.inner.close();
     }
 }
 
@@ -46,13 +40,22 @@ impl Stream for NetlinkMessageStream {
         mut self: Pin<&mut Self>,
         cx: &mut Context<'_>,
     ) -> Poll<Option<Self::Item>> {
-        Pin::new(&mut self.receiver).poll_next(cx)
+        match Pin::new(&mut self.inner).poll_next(cx) {
+            Poll::Ready(Some(Ok(item))) => Poll::Ready(Some(item)),
+            // The terminal connection error ends the unsolicited stream.
+            Poll::Ready(Some(Err(err))) => {
+                log::debug!("unsolicited netlink stream terminated: {err}");
+                Poll::Ready(None)
+            }
+            Poll::Ready(None) => Poll::Ready(None),
+            Poll::Pending => Poll::Pending,
+        }
     }
 }
 
 impl FusedStream for NetlinkMessageStream {
     fn is_terminated(&self) -> bool {
-        self.receiver.is_terminated()
+        self.inner.is_terminated()
     }
 }
 

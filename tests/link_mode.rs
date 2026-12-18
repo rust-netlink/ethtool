@@ -25,5 +25,5 @@ async fn query_link_modes_dump() {
     println!("ethtool_msg {ethtool_msg:?}");
 
     assert_eq!(ethtool_msg.cmd, EthtoolCmd::LinkModeGetReply);
-    assert!(ethtool_msg.nlas.len() > 1);
+    assert!(ethtool_msg.attrs.len() > 1);
 }

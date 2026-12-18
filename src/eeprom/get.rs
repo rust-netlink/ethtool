@@ -30,6 +30,6 @@ impl EthtoolModuleEEPROMGetRequest {
     ) -> impl Stream<Item = Result<EthtoolMessage, EthtoolError>> + Send + Unpin
     {
         let EthtoolModuleEEPROMGetRequest { handle, message } = self;
-        ethtool_execute_get(handle, EthtoolCmd::ModuleEEPROMGet, message)
+        ethtool_execute_get(handle, EthtoolCmd::ModuleEepromGet, message)
     }
 }

@@ -1,14 +1,7 @@
 // SPDX-License-Identifier: MIT
 
-mod attr;
 mod get;
 mod handle;
 
-pub(crate) use attr::parse_coalesce_nlas;
-
-pub use attr::{
-    EthtoolCoalesceAttr, EthtoolCoalesceIrqModerationAttr,
-    EthtoolCoalesceProfileAttr,
-};
 pub use get::EthtoolCoalesceGetRequest;
 pub use handle::EthtoolCoalesceHandle;

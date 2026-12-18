@@ -5,7 +5,8 @@
 mod common;
 
 use ethtool::{
-    EthtoolAttr, EthtoolCmd, EthtoolHeader, EthtoolTsInfoAttr, EthtoolTsInfoGet,
+    EthtoolAttr, EthtoolCmd, EthtoolHeaderAttr, EthtoolTsInfoAttr,
+    EthtoolTsInfoGet,
 };
 use futures_util::stream::StreamExt;
 
@@ -25,10 +26,10 @@ async fn query_tsinfo_lo() {
     assert_eq!(msgs.len(), 1);
     let ethtool_msg = &msgs[0];
     assert_eq!(ethtool_msg.cmd, EthtoolCmd::TsInfoGetReply);
-    match &ethtool_msg.nlas[0] {
+    match &ethtool_msg.attrs[0] {
         EthtoolAttr::TsInfo(EthtoolTsInfoAttr::Header(headers)) => {
             assert!(
-                headers.contains(&EthtoolHeader::DevName("lo".to_string())),
+                headers.contains(&EthtoolHeaderAttr::DevName("lo".to_string())),
                 "unexpected timestamping header {headers:?}"
             );
         }

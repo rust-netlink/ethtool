@@ -6,7 +6,7 @@ mod common;
 
 use ethtool::{
     EthtoolAttr, EthtoolCmd, EthtoolFeatureAttr, EthtoolFeatureGet,
-    EthtoolHeader,
+    EthtoolHeaderAttr,
 };
 use futures_util::stream::StreamExt;
 
@@ -25,12 +25,12 @@ async fn query_features_lo() {
     let ethtool_msg = &msgs[0];
 
     assert_eq!(ethtool_msg.cmd, EthtoolCmd::FeatureGetReply);
-    assert!(ethtool_msg.nlas.len() > 1);
+    assert!(ethtool_msg.attrs.len() > 1);
     assert_eq!(
-        ethtool_msg.nlas[0],
+        ethtool_msg.attrs[0],
         EthtoolAttr::Feature(EthtoolFeatureAttr::Header(vec![
-            EthtoolHeader::DevIndex(1),
-            EthtoolHeader::DevName("lo".into())
+            EthtoolHeaderAttr::DevIndex(1),
+            EthtoolHeaderAttr::DevName("lo".into())
         ]))
     );
 }
