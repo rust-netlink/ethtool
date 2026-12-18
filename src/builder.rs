@@ -1,12 +1,111 @@
 // SPDX-License-Identifier: MIT
 
-use std::marker::PhantomData;
+use std::{collections::BTreeMap, marker::PhantomData};
+
+use netlink_packet_core::{Nla, NLA_TYPE_MASK};
 
 use crate::{
-    EthtoolAttr, EthtoolChannelAttr, EthtoolCmd, EthtoolHeaderAttr,
-    EthtoolHeaderFlags, EthtoolMessage, EthtoolModuleEepromAttr,
-    EthtoolPauseAttr,
+    EthtoolAttr, EthtoolChannelAttr, EthtoolCmd, EthtoolCoalesceAttr,
+    EthtoolFeatureAttr, EthtoolFecAttr, EthtoolHeaderAttr, EthtoolHeaderFlags,
+    EthtoolLinkModeAttr, EthtoolMessage, EthtoolModuleEepromAttr,
+    EthtoolPauseAttr, EthtoolRingAttr, EthtoolTsInfoAttr,
 };
+
+const HEADER_KIND: u16 = 1;
+
+/// Subsystem scope of top-level ethtool attributes.
+///
+/// Attribute kind values are only unique within one subsystem: for example,
+/// `ETHTOOL_A_PAUSE_HEADER`, `ETHTOOL_A_FEATURES_HEADER` and
+/// `ETHTOOL_A_CHANNELS_HEADER` all use kind 1. The scope keeps attributes
+/// from different subsystems from replacing each other.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum AttrScope {
+    Pause,
+    Feature,
+    LinkMode,
+    Ring,
+    Coalesce,
+    TsInfo,
+    Fec,
+    Channel,
+    ModuleEeprom,
+    Other,
+}
+
+impl AttrScope {
+    fn from_attr(attr: &EthtoolAttr) -> Self {
+        match attr {
+            EthtoolAttr::Pause(_) => Self::Pause,
+            EthtoolAttr::Feature(_) => Self::Feature,
+            EthtoolAttr::LinkMode(_) => Self::LinkMode,
+            EthtoolAttr::Ring(_) => Self::Ring,
+            EthtoolAttr::Coalesce(_) => Self::Coalesce,
+            EthtoolAttr::TsInfo(_) => Self::TsInfo,
+            EthtoolAttr::Fec(_) => Self::Fec,
+            EthtoolAttr::Channel(_) => Self::Channel,
+            EthtoolAttr::ModuleEeprom(_) => Self::ModuleEeprom,
+            EthtoolAttr::Other(_) => Self::Other,
+            _ => Self::Other,
+        }
+    }
+
+    fn from_cmd(cmd: EthtoolCmd) -> Self {
+        match cmd {
+            EthtoolCmd::PauseGet | EthtoolCmd::PauseSet => Self::Pause,
+            EthtoolCmd::FeatureGet => Self::Feature,
+            EthtoolCmd::LinkModeGet => Self::LinkMode,
+            EthtoolCmd::RingGet => Self::Ring,
+            EthtoolCmd::CoalesceGet => Self::Coalesce,
+            EthtoolCmd::TsInfoGet => Self::TsInfo,
+            EthtoolCmd::FecGet => Self::Fec,
+            EthtoolCmd::ChannelGet | EthtoolCmd::ChannelSet => Self::Channel,
+            EthtoolCmd::ModuleEepromGet => Self::ModuleEeprom,
+            _ => Self::Other,
+        }
+    }
+}
+
+fn attr_key(attr: &EthtoolAttr) -> (AttrScope, u16) {
+    (AttrScope::from_attr(attr), attr.kind_bare())
+}
+
+/// Extract the header attributes when `attr` is the header attribute of
+/// `scope`, otherwise give `attr` back so it can be stored as a regular
+/// attribute.
+fn into_header_attrs(
+    scope: AttrScope,
+    attr: EthtoolAttr,
+) -> Result<Vec<EthtoolHeaderAttr>, EthtoolAttr> {
+    if AttrScope::from_attr(&attr) != scope {
+        return Err(attr);
+    }
+    match attr {
+        EthtoolAttr::Pause(EthtoolPauseAttr::Header(attrs)) => Ok(attrs),
+        EthtoolAttr::Feature(EthtoolFeatureAttr::Header(attrs)) => Ok(attrs),
+        EthtoolAttr::LinkMode(EthtoolLinkModeAttr::Header(attrs)) => Ok(attrs),
+        EthtoolAttr::Ring(EthtoolRingAttr::Header(attrs)) => Ok(attrs),
+        EthtoolAttr::Coalesce(EthtoolCoalesceAttr::Header(attrs)) => Ok(attrs),
+        EthtoolAttr::TsInfo(EthtoolTsInfoAttr::Header(attrs)) => Ok(attrs),
+        EthtoolAttr::Fec(EthtoolFecAttr::Header(attrs)) => Ok(attrs),
+        EthtoolAttr::Channel(EthtoolChannelAttr::Header(attrs)) => Ok(attrs),
+        EthtoolAttr::ModuleEeprom(EthtoolModuleEepromAttr::Header(attrs)) => {
+            Ok(attrs)
+        }
+        other => Err(other),
+    }
+}
+
+/// Sort header attributes by kind, keeping the last value of each kind.
+fn normalize_header(
+    header: impl IntoIterator<Item = EthtoolHeaderAttr>,
+) -> Vec<EthtoolHeaderAttr> {
+    let mut by_kind = BTreeMap::new();
+    for attr in header {
+        by_kind.insert(attr.kind_bare(), attr);
+    }
+    by_kind.into_values().collect()
+}
 
 /// Helper struct for building [`EthtoolMessage`].
 ///
@@ -14,12 +113,16 @@ use crate::{
 /// [`EthtoolPauseGet`]. The builder is independent from an
 /// [`EthtoolHandle`](crate::EthtoolHandle), so messages can be prepared and
 /// reused before they are sent.
+///
+/// Attributes are emitted sorted by attribute kind, independent of the order
+/// in which the builder methods are called. Calling a typed setter more than
+/// once keeps only the last value.
 #[derive(Clone, Debug)]
 #[must_use]
 pub struct EthtoolMessageBuilder<T> {
     cmd: EthtoolCmd,
     header: Vec<EthtoolHeaderAttr>,
-    attrs: Vec<EthtoolAttr>,
+    attrs: BTreeMap<(AttrScope, u16), Vec<EthtoolAttr>>,
     marker: PhantomData<T>,
 }
 
@@ -28,7 +131,7 @@ impl<T> EthtoolMessageBuilder<T> {
         Self {
             cmd,
             header: Vec::new(),
-            attrs: Vec::new(),
+            attrs: BTreeMap::new(),
             marker: PhantomData,
         }
     }
@@ -54,16 +157,60 @@ impl<T> EthtoolMessageBuilder<T> {
     }
 
     /// Append an arbitrary netlink attribute to the message.
+    ///
+    /// When `nla` is the header attribute of this message's subsystem, its
+    /// sub-attributes are appended to the builder-managed header. Other
+    /// attributes are appended in insertion order for the same attribute
+    /// kind; use [`EthtoolMessageBuilder::replace_nla()`] to keep only one
+    /// value for an attribute kind.
     pub fn append_nla(mut self, nla: EthtoolAttr) -> Self {
-        self.attrs.push(nla);
+        match into_header_attrs(AttrScope::from_cmd(self.cmd), nla) {
+            Ok(header) => self.header.extend(header),
+            Err(nla) => {
+                self.attrs.entry(attr_key(&nla)).or_default().push(nla);
+            }
+        }
+        self
+    }
+
+    /// Add `nla`, replacing any existing attributes of the same subsystem and
+    /// kind.
+    ///
+    /// When `nla` is the header attribute of this message's subsystem, its
+    /// sub-attributes replace the builder-managed header.
+    pub fn replace_nla(mut self, nla: EthtoolAttr) -> Self {
+        match into_header_attrs(AttrScope::from_cmd(self.cmd), nla) {
+            Ok(header) => self.header = header,
+            Err(nla) => {
+                self.attrs.insert(attr_key(&nla), vec![nla]);
+            }
+        }
+        self
+    }
+
+    /// Remove all attributes of `kind` belonging to this message's subsystem.
+    ///
+    /// `kind` is masked with [`NLA_TYPE_MASK`], so flag-bearing kinds such as
+    /// a nested attribute kind can be passed directly. Removing the header
+    /// kind clears the header attributes.
+    pub fn remove_nla(mut self, kind: u16) -> Self {
+        let kind = kind & NLA_TYPE_MASK;
+        if kind == HEADER_KIND {
+            self.header.clear();
+        } else {
+            self.attrs.remove(&(AttrScope::from_cmd(self.cmd), kind));
+        }
         self
     }
 
     /// Build the ethtool message.
     pub fn build(self) -> EthtoolMessage {
-        let mut attrs = Vec::with_capacity(self.attrs.len() + 1);
-        attrs.push(header_attr(self.cmd, self.header));
-        attrs.extend(self.attrs);
+        let capacity = 1 + self.attrs.values().map(Vec::len).sum::<usize>();
+        let mut attrs = Vec::with_capacity(capacity);
+        attrs.push(header_attr(self.cmd, normalize_header(self.header)));
+        for (_, mut values) in self.attrs {
+            attrs.append(&mut values);
+        }
         EthtoolMessage::new(self.cmd, attrs)
     }
 
@@ -87,23 +234,21 @@ fn header_attr(cmd: EthtoolCmd, header: Vec<EthtoolHeaderAttr>) -> EthtoolAttr {
             EthtoolAttr::Pause(EthtoolPauseAttr::Header(header))
         }
         EthtoolCmd::FeatureGet => {
-            EthtoolAttr::Feature(crate::EthtoolFeatureAttr::Header(header))
+            EthtoolAttr::Feature(EthtoolFeatureAttr::Header(header))
         }
         EthtoolCmd::LinkModeGet => {
-            EthtoolAttr::LinkMode(crate::EthtoolLinkModeAttr::Header(header))
+            EthtoolAttr::LinkMode(EthtoolLinkModeAttr::Header(header))
         }
         EthtoolCmd::RingGet => {
-            EthtoolAttr::Ring(crate::EthtoolRingAttr::Header(header))
+            EthtoolAttr::Ring(EthtoolRingAttr::Header(header))
         }
         EthtoolCmd::CoalesceGet => {
-            EthtoolAttr::Coalesce(crate::EthtoolCoalesceAttr::Header(header))
+            EthtoolAttr::Coalesce(EthtoolCoalesceAttr::Header(header))
         }
         EthtoolCmd::TsInfoGet => {
-            EthtoolAttr::TsInfo(crate::EthtoolTsInfoAttr::Header(header))
+            EthtoolAttr::TsInfo(EthtoolTsInfoAttr::Header(header))
         }
-        EthtoolCmd::FecGet => {
-            EthtoolAttr::Fec(crate::EthtoolFecAttr::Header(header))
-        }
+        EthtoolCmd::FecGet => EthtoolAttr::Fec(EthtoolFecAttr::Header(header)),
         EthtoolCmd::ChannelGet | EthtoolCmd::ChannelSet => {
             EthtoolAttr::Channel(EthtoolChannelAttr::Header(header))
         }
@@ -206,45 +351,45 @@ define_message_type!(
 impl EthtoolMessageBuilder<EthtoolPauseSet> {
     /// Set pause auto-negotiation.
     pub fn autoneg(self, enabled: bool) -> Self {
-        self.append_nla(EthtoolAttr::Pause(EthtoolPauseAttr::Autoneg(enabled)))
+        self.replace_nla(EthtoolAttr::Pause(EthtoolPauseAttr::Autoneg(enabled)))
     }
 
     /// Set RX pause frames.
     pub fn rx(self, enabled: bool) -> Self {
-        self.append_nla(EthtoolAttr::Pause(EthtoolPauseAttr::Rx(enabled)))
+        self.replace_nla(EthtoolAttr::Pause(EthtoolPauseAttr::Rx(enabled)))
     }
 
     /// Set TX pause frames.
     pub fn tx(self, enabled: bool) -> Self {
-        self.append_nla(EthtoolAttr::Pause(EthtoolPauseAttr::Tx(enabled)))
+        self.replace_nla(EthtoolAttr::Pause(EthtoolPauseAttr::Tx(enabled)))
     }
 }
 
 impl EthtoolMessageBuilder<EthtoolChannelSet> {
     /// Set the number of RX channels.
     pub fn rx_count(self, count: u32) -> Self {
-        self.append_nla(EthtoolAttr::Channel(EthtoolChannelAttr::RxCount(
+        self.replace_nla(EthtoolAttr::Channel(EthtoolChannelAttr::RxCount(
             count,
         )))
     }
 
     /// Set the number of TX channels.
     pub fn tx_count(self, count: u32) -> Self {
-        self.append_nla(EthtoolAttr::Channel(EthtoolChannelAttr::TxCount(
+        self.replace_nla(EthtoolAttr::Channel(EthtoolChannelAttr::TxCount(
             count,
         )))
     }
 
     /// Set the number of other channels.
     pub fn other_count(self, count: u32) -> Self {
-        self.append_nla(EthtoolAttr::Channel(EthtoolChannelAttr::OtherCount(
+        self.replace_nla(EthtoolAttr::Channel(EthtoolChannelAttr::OtherCount(
             count,
         )))
     }
 
     /// Set the number of combined channels.
     pub fn combined_count(self, count: u32) -> Self {
-        self.append_nla(EthtoolAttr::Channel(
+        self.replace_nla(EthtoolAttr::Channel(
             EthtoolChannelAttr::CombinedCount(count),
         ))
     }
@@ -253,35 +398,35 @@ impl EthtoolMessageBuilder<EthtoolChannelSet> {
 impl EthtoolMessageBuilder<EthtoolModuleEEPROMGet> {
     /// Set the EEPROM read offset.
     pub fn offset(self, offset: u32) -> Self {
-        self.append_nla(EthtoolAttr::ModuleEeprom(
+        self.replace_nla(EthtoolAttr::ModuleEeprom(
             EthtoolModuleEepromAttr::Offset(offset),
         ))
     }
 
     /// Set the number of EEPROM bytes to read.
     pub fn length(self, length: u32) -> Self {
-        self.append_nla(EthtoolAttr::ModuleEeprom(
+        self.replace_nla(EthtoolAttr::ModuleEeprom(
             EthtoolModuleEepromAttr::Length(length),
         ))
     }
 
     /// Set the EEPROM page.
     pub fn page(self, page: u8) -> Self {
-        self.append_nla(EthtoolAttr::ModuleEeprom(
+        self.replace_nla(EthtoolAttr::ModuleEeprom(
             EthtoolModuleEepromAttr::Page(page),
         ))
     }
 
     /// Set the EEPROM bank.
     pub fn bank(self, bank: u8) -> Self {
-        self.append_nla(EthtoolAttr::ModuleEeprom(
+        self.replace_nla(EthtoolAttr::ModuleEeprom(
             EthtoolModuleEepromAttr::Bank(bank),
         ))
     }
 
     /// Set the EEPROM I2C address.
     pub fn i2c_address(self, address: u8) -> Self {
-        self.append_nla(EthtoolAttr::ModuleEeprom(
+        self.replace_nla(EthtoolAttr::ModuleEeprom(
             EthtoolModuleEepromAttr::I2cAddress(address),
         ))
     }
@@ -289,10 +434,13 @@ impl EthtoolMessageBuilder<EthtoolModuleEEPROMGet> {
 
 #[cfg(test)]
 mod tests {
+    use netlink_packet_core::Nla;
+
     use super::*;
     use crate::{
         handle::is_dump, EthtoolChannelAttr, EthtoolFeatureAttr,
-        EthtoolModuleEepromAttr, EthtoolPauseAttr, EthtoolRingAttr,
+        EthtoolHeaderAttr, EthtoolModuleEepromAttr, EthtoolPauseAttr,
+        EthtoolRingAttr,
     };
 
     #[test]
@@ -324,6 +472,27 @@ mod tests {
     }
 
     #[test]
+    fn header_attribute_order_is_independent_of_call_order() {
+        let name_first = EthtoolFeatureGet::new()
+            .dev_name("eth0")
+            .header_flags(EthtoolHeaderFlags::CompactBitsets)
+            .build();
+        let flags_first = EthtoolFeatureGet::new()
+            .header_flags(EthtoolHeaderFlags::CompactBitsets)
+            .dev_name("eth0")
+            .build();
+
+        assert_eq!(name_first, flags_first);
+        assert_eq!(
+            name_first.attrs,
+            vec![EthtoolAttr::Feature(EthtoolFeatureAttr::Header(vec![
+                EthtoolHeaderAttr::DevName("eth0".to_string()),
+                EthtoolHeaderAttr::Flags(EthtoolHeaderFlags::CompactBitsets),
+            ]))]
+        );
+    }
+
+    #[test]
     fn the_last_device_target_wins() {
         let message =
             EthtoolRingGet::new_with_name("eth0").dev_index(7).build();
@@ -333,6 +502,59 @@ mod tests {
             vec![EthtoolAttr::Ring(EthtoolRingAttr::Header(vec![
                 EthtoolHeaderAttr::DevIndex(7),
             ]))]
+        );
+    }
+
+    #[test]
+    fn repeated_typed_setters_replace_previous_value() {
+        let message = EthtoolPauseSet::new_with_name("eth0")
+            .tx(true)
+            .rx(true)
+            .autoneg(true)
+            .rx(false)
+            .autoneg(false)
+            .build();
+
+        assert_eq!(
+            message.attrs,
+            vec![
+                EthtoolAttr::Pause(EthtoolPauseAttr::Header(vec![
+                    EthtoolHeaderAttr::DevName("eth0".to_string()),
+                ])),
+                EthtoolAttr::Pause(EthtoolPauseAttr::Autoneg(false)),
+                EthtoolAttr::Pause(EthtoolPauseAttr::Rx(false)),
+                EthtoolAttr::Pause(EthtoolPauseAttr::Tx(true)),
+            ]
+        );
+    }
+
+    #[test]
+    fn attribute_order_is_independent_of_call_order() {
+        let forward = EthtoolChannelSet::new_with_name("eth0")
+            .rx_count(1)
+            .tx_count(2)
+            .other_count(3)
+            .combined_count(4)
+            .build();
+        let reverse = EthtoolChannelSet::new_with_name("eth0")
+            .combined_count(4)
+            .other_count(3)
+            .tx_count(2)
+            .rx_count(1)
+            .build();
+
+        assert_eq!(forward, reverse);
+        assert_eq!(
+            forward.attrs,
+            vec![
+                EthtoolAttr::Channel(EthtoolChannelAttr::Header(vec![
+                    EthtoolHeaderAttr::DevName("eth0".to_string()),
+                ])),
+                EthtoolAttr::Channel(EthtoolChannelAttr::RxCount(1)),
+                EthtoolAttr::Channel(EthtoolChannelAttr::TxCount(2)),
+                EthtoolAttr::Channel(EthtoolChannelAttr::OtherCount(3)),
+                EthtoolAttr::Channel(EthtoolChannelAttr::CombinedCount(4)),
+            ]
         );
     }
 
@@ -383,6 +605,106 @@ mod tests {
                 EthtoolAttr::ModuleEeprom(EthtoolModuleEepromAttr::I2cAddress(
                     0x50
                 ),),
+            ]
+        );
+    }
+
+    #[test]
+    fn replace_nla_replaces_only_same_subsystem_and_kind() {
+        let message = EthtoolPauseSet::new_with_name("eth0")
+            .append_nla(EthtoolAttr::Pause(EthtoolPauseAttr::Autoneg(true)))
+            .append_nla(EthtoolAttr::Channel(EthtoolChannelAttr::RxMax(4)))
+            .replace_nla(EthtoolAttr::Pause(EthtoolPauseAttr::Autoneg(false)))
+            .replace_nla(EthtoolAttr::Channel(EthtoolChannelAttr::RxMax(8)))
+            .build();
+
+        // `Pause::Autoneg` and `Channel::RxMax` share bare attribute kind 2
+        // but belong to different subsystems, so both must be kept.
+        assert_eq!(
+            message.attrs,
+            vec![
+                EthtoolAttr::Pause(EthtoolPauseAttr::Header(vec![
+                    EthtoolHeaderAttr::DevName("eth0".to_string()),
+                ])),
+                EthtoolAttr::Pause(EthtoolPauseAttr::Autoneg(false)),
+                EthtoolAttr::Channel(EthtoolChannelAttr::RxMax(8)),
+            ]
+        );
+    }
+
+    #[test]
+    fn append_nla_preserves_order_of_same_kind_attributes() {
+        let message = EthtoolPauseSet::new_with_name("eth0")
+            .append_nla(EthtoolAttr::Pause(EthtoolPauseAttr::Rx(true)))
+            .append_nla(EthtoolAttr::Pause(EthtoolPauseAttr::Rx(false)))
+            .build();
+
+        assert_eq!(
+            message.attrs,
+            vec![
+                EthtoolAttr::Pause(EthtoolPauseAttr::Header(vec![
+                    EthtoolHeaderAttr::DevName("eth0".to_string()),
+                ])),
+                EthtoolAttr::Pause(EthtoolPauseAttr::Rx(true)),
+                EthtoolAttr::Pause(EthtoolPauseAttr::Rx(false)),
+            ]
+        );
+    }
+
+    #[test]
+    fn remove_nla_removes_matching_attribute() {
+        let rx_kind = EthtoolPauseAttr::Rx(true).kind();
+        let message = EthtoolPauseSet::new_with_name("eth0")
+            .autoneg(true)
+            .rx(true)
+            .remove_nla(rx_kind)
+            .build();
+
+        assert_eq!(
+            message.attrs,
+            vec![
+                EthtoolAttr::Pause(EthtoolPauseAttr::Header(vec![
+                    EthtoolHeaderAttr::DevName("eth0".to_string()),
+                ])),
+                EthtoolAttr::Pause(EthtoolPauseAttr::Autoneg(true)),
+            ]
+        );
+    }
+
+    #[test]
+    fn raw_header_attributes_merge_with_builder_header() {
+        let message = EthtoolPauseSet::new_with_name("eth0")
+            .append_nla(EthtoolAttr::Pause(EthtoolPauseAttr::Header(vec![
+                EthtoolHeaderAttr::Flags(EthtoolHeaderFlags::Stats),
+            ])))
+            .build();
+
+        assert_eq!(
+            message.attrs,
+            vec![EthtoolAttr::Pause(EthtoolPauseAttr::Header(vec![
+                EthtoolHeaderAttr::DevName("eth0".to_string()),
+                EthtoolHeaderAttr::Flags(EthtoolHeaderFlags::Stats),
+            ]))]
+        );
+    }
+
+    #[test]
+    fn wrong_subsystem_header_is_not_merged_into_builder_header() {
+        let message = EthtoolPauseSet::new_with_name("eth0")
+            .append_nla(EthtoolAttr::Feature(EthtoolFeatureAttr::Header(vec![
+                EthtoolHeaderAttr::Flags(EthtoolHeaderFlags::Stats),
+            ])))
+            .build();
+
+        assert_eq!(
+            message.attrs,
+            vec![
+                EthtoolAttr::Pause(EthtoolPauseAttr::Header(vec![
+                    EthtoolHeaderAttr::DevName("eth0".to_string()),
+                ])),
+                EthtoolAttr::Feature(EthtoolFeatureAttr::Header(vec![
+                    EthtoolHeaderAttr::Flags(EthtoolHeaderFlags::Stats),
+                ])),
             ]
         );
     }
