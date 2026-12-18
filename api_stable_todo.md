@@ -89,9 +89,6 @@ Patterns to retain from the current ethtool API:
 
 - [ ] Update `Cargo.toml` to `1.0.0-rc1` and add the matching
   `CHANGELOG` entry as the final release step, after API cleanup.
-- [ ] Mark every example and integration test as requiring
-  `tokio_socket` in `Cargo.toml`; otherwise a no-default-features
-  all-targets build cannot compile them.
 - [ ] Add repository and rust-version metadata to `Cargo.toml`.
 - [ ] Add a checked public API snapshot or semver-checks job so the rc API
   cannot drift accidentally.

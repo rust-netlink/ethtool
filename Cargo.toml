@@ -37,9 +37,81 @@ tokio = { version = "1.44.0", features = ["macros", "rt", "rt-multi-thread"] }
 env_logger = "0.9.3"
 
 [[example]]
+name = "apply_pause_conf"
+required-features = ["tokio_socket"]
+
+[[example]]
 name = "get_pause_conf"
 required-features = ["tokio_socket"]
 
 [[example]]
-name = "apply_pause_conf"
+name = "query_channels"
+required-features = ["tokio_socket"]
+
+[[example]]
+name = "query_coalesce"
+required-features = ["tokio_socket"]
+
+[[example]]
+name = "query_eeprom"
+required-features = ["tokio_socket"]
+
+[[example]]
+name = "query_features"
+required-features = ["tokio_socket"]
+
+[[example]]
+name = "query_fec"
+required-features = ["tokio_socket"]
+
+[[example]]
+name = "query_link_mode"
+required-features = ["tokio_socket"]
+
+[[example]]
+name = "query_rings"
+required-features = ["tokio_socket"]
+
+[[example]]
+name = "query_tsinfo"
+required-features = ["tokio_socket"]
+
+[[example]]
+name = "set_channel_count"
+required-features = ["tokio_socket"]
+
+[[test]]
+name = "channel"
+required-features = ["tokio_socket"]
+
+[[test]]
+name = "coalesce"
+required-features = ["tokio_socket"]
+
+[[test]]
+name = "eeprom"
+required-features = ["tokio_socket"]
+
+[[test]]
+name = "feature"
+required-features = ["tokio_socket"]
+
+[[test]]
+name = "fec"
+required-features = ["tokio_socket"]
+
+[[test]]
+name = "link_mode"
+required-features = ["tokio_socket"]
+
+[[test]]
+name = "pause"
+required-features = ["tokio_socket"]
+
+[[test]]
+name = "ring"
+required-features = ["tokio_socket"]
+
+[[test]]
+name = "tsinfo"
 required-features = ["tokio_socket"]
