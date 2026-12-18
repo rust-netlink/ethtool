@@ -160,16 +160,36 @@ pub(crate) async fn ethtool_execute_set(
     expected_cmd: EthtoolCmd,
     ethtool_msg: EthtoolMessage,
     flags: u16,
-) -> Result<(), EthtoolError> {
+) -> Result<Option<EthtoolMessage>, EthtoolError> {
     validate_request_command(expected_cmd, ethtool_msg.cmd)?;
     let mut nl_msg =
         NetlinkMessage::from(GenlMessage::from_payload(ethtool_msg));
     nl_msg.header.flags = flags;
-    let mut response = handle.request(nl_msg).await?;
+    let response = handle.request(nl_msg).await?;
+    collect_set_replies(response).await
+}
+
+async fn collect_set_replies(
+    mut response: impl Stream<
+            Item = Result<
+                NetlinkMessage<GenlMessage<EthtoolMessage>>,
+                EthtoolError,
+            >,
+        > + Unpin,
+) -> Result<Option<EthtoolMessage>, EthtoolError> {
+    let mut replies = Vec::new();
     while let Some(message) = response.next().await {
-        parse_netlink_message(message)?;
+        if let Some(reply) = parse_netlink_message(message)? {
+            replies.push(reply);
+        }
     }
-    Ok(())
+    match replies.len() {
+        0 => Ok(None),
+        1 => Ok(Some(replies.remove(0))),
+        count => Err(EthtoolError::Bug(format!(
+            "Got {count} replies from kernel for a set request"
+        ))),
+    }
 }
 
 fn validate_request_command(
@@ -292,5 +312,50 @@ mod tests {
             ),
             Err(EthtoolError::InvalidInput(_))
         ));
+    }
+
+    #[tokio::test]
+    async fn set_without_reply_returns_none() {
+        let messages = vec![
+            Ok(NetlinkMessage::new(
+                Default::default(),
+                NetlinkPayload::Error(Default::default()),
+            )),
+            Ok(NetlinkMessage::new(
+                Default::default(),
+                NetlinkPayload::Done(Default::default()),
+            )),
+        ];
+
+        let reply = collect_set_replies(stream::iter(messages)).await.unwrap();
+
+        assert_eq!(reply, None);
+    }
+
+    #[tokio::test]
+    async fn set_reply_is_returned() {
+        let expected =
+            EthtoolMessage::new(EthtoolCmd::FeatureGetReply, Vec::new());
+        let messages = vec![Ok(NetlinkMessage::from(
+            GenlMessage::from_payload(expected.clone()),
+        ))];
+
+        let reply = collect_set_replies(stream::iter(messages)).await.unwrap();
+
+        assert_eq!(reply, Some(expected));
+    }
+
+    #[tokio::test]
+    async fn multiple_set_replies_are_reported() {
+        let message = NetlinkMessage::from(GenlMessage::from_payload(
+            EthtoolMessage::new(EthtoolCmd::FeatureGetReply, Vec::new()),
+        ));
+        let messages = vec![Ok(message.clone()), Ok(message)];
+
+        let err = collect_set_replies(stream::iter(messages))
+            .await
+            .unwrap_err();
+
+        assert!(matches!(err, EthtoolError::Bug(_)));
     }
 }

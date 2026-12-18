@@ -60,13 +60,14 @@ async fn set_channel_count_netdevsim() {
     let message = EthtoolChannelSet::new_with_name(&iface_name)
         .combined_count(1)
         .build();
-    let result = handle.channel().set(message).execute().await;
-
-    if let Err(err) = result {
-        if common::is_skippable(&err) {
-            eprintln!("skipped set_channel_count_netdevsim: {err}");
-            return;
+    match handle.channel().set(message).execute_with_reply().await {
+        Ok(None) => {}
+        Ok(Some(reply)) => {
+            panic!("unexpected channel set reply: {reply:?}");
         }
-        panic!("failed to set the channel count: {err}");
+        Err(err) if common::is_skippable(&err) => {
+            eprintln!("skipped set_channel_count_netdevsim: {err}");
+        }
+        Err(err) => panic!("failed to set the channel count: {err}"),
     }
 }

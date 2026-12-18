@@ -14,6 +14,9 @@ settings through the ethtool generic netlink protocol.
 - Query `execute()` methods return a fallible stream of
   `EthtoolMessage` values. Set `execute()` methods return
   `Result<(), EthtoolError>`.
+- Set requests with an optional kernel reply provide `execute_with_reply()`,
+  which returns `Result<Option<EthtoolMessage>, EthtoolError>`. `execute()`
+  discards the optional reply.
 - Only pause provides parsed configuration helpers (`get_pause()`,
   `dump_pause()`, and `apply_pause()`). Other subsystems use low-level
   query and set requests; their query replies are `EthtoolMessage` values
