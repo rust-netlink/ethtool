@@ -1,8 +1,7 @@
 # API stability review for 1.0.0-rc1
 
 This review covers public API decisions and behavior that should be settled
-before publishing `1.0.0-rc1`. Additive APIs and documentation-only work
-are listed separately.
+before publishing `1.0.0-rc1`.
 
 ## Compared with `wl-nl80211`
 
@@ -57,16 +56,6 @@ Patterns to retain from the current ethtool API:
 - [ ] Decide whether `InvalidInput(String)` and `Bug(String)` should remain
   stringly typed. `RequestFailed(GenetlinkError)` is now structured, but a
   later structured-input-error migration will be breaking.
-
-## API additions to settle
-
-- [ ] Add `set()` support and command builders for features, link modes,
-  rings, coalesce, FEC, timestamping, and EEE. The kernel supports these
-  writes, but the crate currently exposes only pause and channel set.
-- [ ] Add parsed configuration and apply support for the remaining set
-  operations, following the pause pilot. This is additive.
-- [ ] Add `Display` implementations for commands and modes where textual
-  output is useful. This is additive.
 
 ## Protocol and coverage gaps
 
