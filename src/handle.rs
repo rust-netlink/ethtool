@@ -15,7 +15,7 @@ use crate::{
     EthtoolCoalesceAttr, EthtoolCoalesceHandle, EthtoolError,
     EthtoolFeatureAttr, EthtoolFeatureHandle, EthtoolFecAttr, EthtoolFecHandle,
     EthtoolHeaderAttr, EthtoolLinkModeAttr, EthtoolLinkModeHandle,
-    EthtoolMessage, EthtoolModuleEEPROMHandle, EthtoolModuleEepromAttr,
+    EthtoolMessage, EthtoolModuleEepromAttr, EthtoolModuleEepromHandle,
     EthtoolPauseAttr, EthtoolPauseHandle, EthtoolRingAttr, EthtoolRingHandle,
     EthtoolTsInfoAttr, EthtoolTsInfoHandle,
 };
@@ -68,8 +68,8 @@ impl EthtoolHandle {
         EthtoolChannelHandle::new(self.clone())
     }
 
-    pub fn eeprom(&self) -> EthtoolModuleEEPROMHandle {
-        EthtoolModuleEEPROMHandle::new(self.clone())
+    pub fn eeprom(&self) -> EthtoolModuleEepromHandle {
+        EthtoolModuleEepromHandle::new(self.clone())
     }
 
     /// Clear the cached ethtool generic-netlink family ID.

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-use ethtool::EthtoolModuleEEPROMGet;
+use ethtool::EthtoolModuleEepromGet;
 use futures_util::stream::StreamExt;
 
 fn main() {
@@ -17,8 +17,8 @@ async fn get_eeprom(iface_name: Option<&str>) {
     tokio::spawn(connection);
 
     let builder = match iface_name {
-        Some(iface_name) => EthtoolModuleEEPROMGet::new_with_name(iface_name),
-        None => EthtoolModuleEEPROMGet::new(),
+        Some(iface_name) => EthtoolModuleEepromGet::new_with_name(iface_name),
+        None => EthtoolModuleEepromGet::new(),
     };
     let message = builder
         .offset(0)

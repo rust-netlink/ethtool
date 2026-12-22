@@ -192,7 +192,7 @@ impl ethtool::EthtoolHandle
 pub fn ethtool::EthtoolHandle::channel(&self) -> ethtool::EthtoolChannelHandle
 pub async fn ethtool::EthtoolHandle::clear_family_cache(&self)
 pub fn ethtool::EthtoolHandle::coalesce(&self) -> ethtool::EthtoolCoalesceHandle
-pub fn ethtool::EthtoolHandle::eeprom(&self) -> ethtool::EthtoolModuleEEPROMHandle
+pub fn ethtool::EthtoolHandle::eeprom(&self) -> ethtool::EthtoolModuleEepromHandle
 pub fn ethtool::EthtoolHandle::feature(&self) -> ethtool::EthtoolFeatureHandle
 pub fn ethtool::EthtoolHandle::fec(&self) -> ethtool::EthtoolFecHandle
 pub async fn ethtool::EthtoolHandle::invalidate_family_cache(&self, &str) -> bool
@@ -239,12 +239,12 @@ pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolChannelSet>::combined_coun
 pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolChannelSet>::other_count(self, u32) -> Self
 pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolChannelSet>::rx_count(self, u32) -> Self
 pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolChannelSet>::tx_count(self, u32) -> Self
-impl ethtool::EthtoolMessageBuilder<ethtool::EthtoolModuleEEPROMGet>
-pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolModuleEEPROMGet>::bank(self, u8) -> Self
-pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolModuleEEPROMGet>::i2c_address(self, u8) -> Self
-pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolModuleEEPROMGet>::length(self, u32) -> Self
-pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolModuleEEPROMGet>::offset(self, u32) -> Self
-pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolModuleEEPROMGet>::page(self, u8) -> Self
+impl ethtool::EthtoolMessageBuilder<ethtool::EthtoolModuleEepromGet>
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolModuleEepromGet>::bank(self, u8) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolModuleEepromGet>::i2c_address(self, u8) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolModuleEepromGet>::length(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolModuleEepromGet>::offset(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolModuleEepromGet>::page(self, u8) -> Self
 impl ethtool::EthtoolMessageBuilder<ethtool::EthtoolPauseSet>
 pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolPauseSet>::autoneg(self, bool) -> Self
 pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolPauseSet>::rx(self, bool) -> Self
@@ -261,34 +261,34 @@ impl<T: core::clone::Clone> core::clone::Clone for ethtool::EthtoolMessageBuilde
 pub fn ethtool::EthtoolMessageBuilder<T>::clone(&self) -> Self
 impl<T: core::fmt::Debug> core::fmt::Debug for ethtool::EthtoolMessageBuilder<T>
 pub fn ethtool::EthtoolMessageBuilder<T>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-#[non_exhaustive] pub struct ethtool::EthtoolModuleEEPROMGet
-impl ethtool::EthtoolModuleEEPROMGet
-pub fn ethtool::EthtoolModuleEEPROMGet::new() -> ethtool::EthtoolMessageBuilder<Self>
-pub fn ethtool::EthtoolModuleEEPROMGet::new_with_index(u32) -> ethtool::EthtoolMessageBuilder<Self>
-pub fn ethtool::EthtoolModuleEEPROMGet::new_with_name(impl core::convert::Into<alloc::string::String>) -> ethtool::EthtoolMessageBuilder<Self>
-impl core::clone::Clone for ethtool::EthtoolModuleEEPROMGet
-pub fn ethtool::EthtoolModuleEEPROMGet::clone(&self) -> Self
-impl core::default::Default for ethtool::EthtoolModuleEEPROMGet
-pub fn ethtool::EthtoolModuleEEPROMGet::default() -> Self
-impl core::fmt::Debug for ethtool::EthtoolModuleEEPROMGet
-pub fn ethtool::EthtoolModuleEEPROMGet::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl core::marker::Copy for ethtool::EthtoolModuleEEPROMGet
-pub struct ethtool::EthtoolModuleEEPROMGetRequest
-impl ethtool::EthtoolModuleEEPROMGetRequest
-pub fn ethtool::EthtoolModuleEEPROMGetRequest::execute(self) -> impl futures_core::stream::Stream<Item = core::result::Result<netlink_packet_ethtool::message::EthtoolMessage, ethtool::EthtoolError>> + core::marker::Send + core::marker::Unpin
-pub fn ethtool::EthtoolModuleEEPROMGetRequest::message_mut(&mut self) -> &mut netlink_packet_ethtool::message::EthtoolMessage
-impl core::clone::Clone for ethtool::EthtoolModuleEEPROMGetRequest
-pub fn ethtool::EthtoolModuleEEPROMGetRequest::clone(&self) -> Self
-impl core::fmt::Debug for ethtool::EthtoolModuleEEPROMGetRequest
-pub fn ethtool::EthtoolModuleEEPROMGetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-pub struct ethtool::EthtoolModuleEEPROMHandle(_)
-impl ethtool::EthtoolModuleEEPROMHandle
-pub fn ethtool::EthtoolModuleEEPROMHandle::get(&self, netlink_packet_ethtool::message::EthtoolMessage) -> ethtool::EthtoolModuleEEPROMGetRequest
-pub fn ethtool::EthtoolModuleEEPROMHandle::new(ethtool::EthtoolHandle) -> Self
-impl core::clone::Clone for ethtool::EthtoolModuleEEPROMHandle
-pub fn ethtool::EthtoolModuleEEPROMHandle::clone(&self) -> Self
-impl core::fmt::Debug for ethtool::EthtoolModuleEEPROMHandle
-pub fn ethtool::EthtoolModuleEEPROMHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+#[non_exhaustive] pub struct ethtool::EthtoolModuleEepromGet
+impl ethtool::EthtoolModuleEepromGet
+pub fn ethtool::EthtoolModuleEepromGet::new() -> ethtool::EthtoolMessageBuilder<Self>
+pub fn ethtool::EthtoolModuleEepromGet::new_with_index(u32) -> ethtool::EthtoolMessageBuilder<Self>
+pub fn ethtool::EthtoolModuleEepromGet::new_with_name(impl core::convert::Into<alloc::string::String>) -> ethtool::EthtoolMessageBuilder<Self>
+impl core::clone::Clone for ethtool::EthtoolModuleEepromGet
+pub fn ethtool::EthtoolModuleEepromGet::clone(&self) -> Self
+impl core::default::Default for ethtool::EthtoolModuleEepromGet
+pub fn ethtool::EthtoolModuleEepromGet::default() -> Self
+impl core::fmt::Debug for ethtool::EthtoolModuleEepromGet
+pub fn ethtool::EthtoolModuleEepromGet::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for ethtool::EthtoolModuleEepromGet
+pub struct ethtool::EthtoolModuleEepromGetRequest
+impl ethtool::EthtoolModuleEepromGetRequest
+pub fn ethtool::EthtoolModuleEepromGetRequest::execute(self) -> impl futures_core::stream::Stream<Item = core::result::Result<netlink_packet_ethtool::message::EthtoolMessage, ethtool::EthtoolError>> + core::marker::Send + core::marker::Unpin
+pub fn ethtool::EthtoolModuleEepromGetRequest::message_mut(&mut self) -> &mut netlink_packet_ethtool::message::EthtoolMessage
+impl core::clone::Clone for ethtool::EthtoolModuleEepromGetRequest
+pub fn ethtool::EthtoolModuleEepromGetRequest::clone(&self) -> Self
+impl core::fmt::Debug for ethtool::EthtoolModuleEepromGetRequest
+pub fn ethtool::EthtoolModuleEepromGetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct ethtool::EthtoolModuleEepromHandle(_)
+impl ethtool::EthtoolModuleEepromHandle
+pub fn ethtool::EthtoolModuleEepromHandle::get(&self, netlink_packet_ethtool::message::EthtoolMessage) -> ethtool::EthtoolModuleEepromGetRequest
+pub fn ethtool::EthtoolModuleEepromHandle::new(ethtool::EthtoolHandle) -> Self
+impl core::clone::Clone for ethtool::EthtoolModuleEepromHandle
+pub fn ethtool::EthtoolModuleEepromHandle::clone(&self) -> Self
+impl core::fmt::Debug for ethtool::EthtoolModuleEepromHandle
+pub fn ethtool::EthtoolModuleEepromHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct ethtool::EthtoolPauseGet
 impl ethtool::EthtoolPauseGet
 pub fn ethtool::EthtoolPauseGet::new() -> ethtool::EthtoolMessageBuilder<Self>

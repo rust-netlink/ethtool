@@ -31,13 +31,12 @@ Patterns to retain from the current ethtool API:
   `NetlinkMessageStream`.
 - `EthtoolError::RequestFailed` retains the original `GenetlinkError`
   source.
+- UAPI acronyms are normalized as Rust words (`EthtoolModuleEepromGet`,
+  `EthtoolFecGet`, `EthtoolTsInfoGet`), while `Ethtool` keeps the
+  upstream family spelling (`EthtoolMessage`).
 
 ## Release-blocking decisions
 
-- [ ] Decide whether to normalize UAPI acronym naming before rc1.
-  Current public names mix styles: `EthtoolModuleEEPROMGet`,
-  `EthtoolTsInfoGet`, `EthtoolFecGet`, `EthtoolLinkModeGet`, and
-  `EthtoolMessage`. Renaming after rc1 is a breaking change.
 - [ ] Decide whether raw generic-netlink types remain part of the
   low-level escape hatch. `NetlinkMessageStream` still yields
   `NetlinkMessage<RawGenlMessage>`, and `new_connection_with_socket()`
