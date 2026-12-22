@@ -26,6 +26,12 @@ settings through the ethtool generic netlink protocol.
 - Packet types such as `EthtoolMessage`, `EthtoolAttr`, and
   `EthtoolHeaderAttr` come from `netlink-packet-ethtool` and are re-exported
   from the crate root (also available as `ethtool::packet_ethtool`).
+- `new_connection()` and `new_connection_with_socket()` return the raw
+  `netlink-proto` connection (`Connection<RawGenlMessage, S>`) and a
+  `NetlinkMessageStream` yielding `NetlinkMessage<RawGenlMessage>` as the
+  low-level escape hatch. The upstream types are re-exported as
+  `ethtool::genl` and `ethtool::proto`; typed ethtool operations go through
+  `EthtoolHandle`.
 - `EthtoolMessageBuilder::header_flags()` accepts `EthtoolHeaderFlags` to
   request verbose bitsets or other ethtool header flags. Without it, replies
   use the kernel's default representation.

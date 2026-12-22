@@ -203,6 +203,10 @@ pub fn ethtool::EthtoolHandle::ring(&self) -> ethtool::EthtoolRingHandle
 pub fn ethtool::EthtoolHandle::tsinfo(&self) -> ethtool::EthtoolTsInfoHandle
 impl core::clone::Clone for ethtool::EthtoolHandle
 pub fn ethtool::EthtoolHandle::clone(&self) -> Self
+impl core::convert::From<genetlink::handle::GenetlinkHandle> for ethtool::EthtoolHandle
+pub fn ethtool::EthtoolHandle::from(genetlink::handle::GenetlinkHandle) -> Self
+impl core::convert::From<netlink_proto::handle::ConnectionHandle<genetlink::message::RawGenlMessage>> for ethtool::EthtoolHandle
+pub fn ethtool::EthtoolHandle::from(netlink_proto::handle::ConnectionHandle<genetlink::message::RawGenlMessage>) -> Self
 impl core::fmt::Debug for ethtool::EthtoolHandle
 pub fn ethtool::EthtoolHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct ethtool::EthtoolLinkModeGet

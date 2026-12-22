@@ -2,6 +2,8 @@
 
 use std::any::type_name;
 
+use futures_util::{stream::FusedStream, Stream};
+
 use crate::{
     genl, packet_core, packet_ethtool, packet_generic, proto, sys, EthtoolAttr,
     EthtoolBit, EthtoolBitset, EthtoolBitsetValue, EthtoolChannelAttr,
@@ -54,6 +56,48 @@ fn connection_with_socket_uses_ethtool_error() {
 
     #[cfg(feature = "tokio_socket")]
     check::<sys::TokioSocket>();
+}
+
+#[test]
+fn low_level_connection_api_keeps_raw_generic_netlink_types() {
+    type SocketConnection<S> = proto::Connection<genl::RawGenlMessage, S>;
+    type ConnectionResult<C> =
+        Result<(C, EthtoolHandle, NetlinkMessageStream), EthtoolError>;
+
+    fn assert_stream<T>()
+    where
+        T: Stream<
+                Item = (
+                    packet_core::NetlinkMessage<genl::RawGenlMessage>,
+                    sys::SocketAddr,
+                ),
+            > + FusedStream,
+    {
+    }
+
+    assert_stream::<NetlinkMessageStream>();
+
+    #[allow(dead_code)]
+    fn check_socket<S: sys::AsyncSocket>() {
+        let _: fn() -> ConnectionResult<SocketConnection<S>> =
+            crate::new_connection_with_socket::<S>;
+    }
+
+    #[cfg(feature = "tokio_socket")]
+    {
+        type DefaultConnection = proto::Connection<genl::RawGenlMessage>;
+        let _: fn() -> ConnectionResult<DefaultConnection> =
+            crate::new_connection;
+
+        check_socket::<sys::TokioSocket>();
+    }
+}
+
+#[test]
+fn ethtool_handle_wraps_existing_genetlink_handles() {
+    let _: fn(genl::GenetlinkHandle) -> EthtoolHandle = EthtoolHandle::from;
+    let _: fn(proto::ConnectionHandle<genl::RawGenlMessage>) -> EthtoolHandle =
+        EthtoolHandle::from;
 }
 
 #[test]

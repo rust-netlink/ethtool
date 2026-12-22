@@ -4,11 +4,12 @@ use futures_util::{
     future::{ready, Either},
     stream, Stream, StreamExt,
 };
-use genetlink::GenetlinkHandle;
+use genetlink::{GenetlinkHandle, RawGenlMessage};
 use netlink_packet_core::{
     NetlinkMessage, NetlinkPayload, NLM_F_ACK, NLM_F_DUMP, NLM_F_REQUEST,
 };
 use netlink_packet_generic::GenlMessage;
+use netlink_proto::ConnectionHandle;
 
 use crate::{
     EthtoolAttr, EthtoolChannelAttr, EthtoolChannelHandle, EthtoolCmd,
@@ -26,14 +27,31 @@ use crate::{
 /// (`get_pause()` and `dump_pause()`) return parsed configuration; other
 /// subsystem queries are low-level and yield [`EthtoolMessage`] replies whose
 /// attributes are inspected through [`EthtoolAttr`].
+///
+/// A handle is normally obtained from `new_connection()` or
+/// [`new_connection_with_socket()`](crate::new_connection_with_socket), or
+/// by wrapping an existing [`GenetlinkHandle`] or [`ConnectionHandle`] with
+/// [`From`].
 #[derive(Clone, Debug)]
 pub struct EthtoolHandle {
     handle: GenetlinkHandle,
 }
 
+impl From<GenetlinkHandle> for EthtoolHandle {
+    fn from(handle: GenetlinkHandle) -> Self {
+        EthtoolHandle { handle }
+    }
+}
+
+impl From<ConnectionHandle<RawGenlMessage>> for EthtoolHandle {
+    fn from(handle: ConnectionHandle<RawGenlMessage>) -> Self {
+        Self::from(GenetlinkHandle::from(handle))
+    }
+}
+
 impl EthtoolHandle {
     pub(crate) fn new(handle: GenetlinkHandle) -> Self {
-        EthtoolHandle { handle }
+        Self::from(handle)
     }
 
     pub fn pause(&self) -> EthtoolPauseHandle {
