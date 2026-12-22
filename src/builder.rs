@@ -344,7 +344,7 @@ define_message_type!(
 );
 define_message_type!(
     /// Build an `ETHTOOL_MSG_MODULE_EEPROM_GET` request.
-    EthtoolModuleEEPROMGet,
+    EthtoolModuleEepromGet,
     ModuleEepromGet
 );
 
@@ -395,7 +395,7 @@ impl EthtoolMessageBuilder<EthtoolChannelSet> {
     }
 }
 
-impl EthtoolMessageBuilder<EthtoolModuleEEPROMGet> {
+impl EthtoolMessageBuilder<EthtoolModuleEepromGet> {
     /// Set the EEPROM read offset.
     pub fn offset(self, offset: u32) -> Self {
         self.replace_nla(EthtoolAttr::ModuleEeprom(
@@ -584,7 +584,7 @@ mod tests {
 
     #[test]
     fn module_eeprom_fields_are_part_of_the_message() {
-        let message = EthtoolModuleEEPROMGet::new_with_index(2)
+        let message = EthtoolModuleEepromGet::new_with_index(2)
             .offset(10)
             .length(20)
             .page(1)

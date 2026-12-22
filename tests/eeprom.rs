@@ -7,13 +7,13 @@
 
 mod common;
 
-use ethtool::EthtoolModuleEEPROMGet;
+use ethtool::EthtoolModuleEepromGet;
 use futures_util::stream::StreamExt;
 
 #[tokio::test]
 async fn query_eeprom_lo() {
     let handle = common::connect().await;
-    let message = EthtoolModuleEEPROMGet::new_with_name("lo")
+    let message = EthtoolModuleEepromGet::new_with_name("lo")
         .offset(0)
         .length(1)
         .page(0)

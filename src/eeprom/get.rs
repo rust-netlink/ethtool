@@ -9,14 +9,14 @@ use crate::{
 
 #[derive(Clone, Debug)]
 #[must_use]
-pub struct EthtoolModuleEEPROMGetRequest {
+pub struct EthtoolModuleEepromGetRequest {
     handle: EthtoolHandle,
     message: EthtoolMessage,
 }
 
-impl EthtoolModuleEEPROMGetRequest {
+impl EthtoolModuleEepromGetRequest {
     pub(crate) fn new(handle: EthtoolHandle, message: EthtoolMessage) -> Self {
-        EthtoolModuleEEPROMGetRequest { handle, message }
+        EthtoolModuleEepromGetRequest { handle, message }
     }
 
     /// Return a mutable reference to the request message.
@@ -29,7 +29,7 @@ impl EthtoolModuleEEPROMGetRequest {
         self,
     ) -> impl Stream<Item = Result<EthtoolMessage, EthtoolError>> + Send + Unpin
     {
-        let EthtoolModuleEEPROMGetRequest { handle, message } = self;
+        let EthtoolModuleEepromGetRequest { handle, message } = self;
         ethtool_execute_get(handle, EthtoolCmd::ModuleEepromGet, message)
     }
 }

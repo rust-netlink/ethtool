@@ -3,5 +3,5 @@
 mod get;
 mod handle;
 
-pub use get::EthtoolModuleEEPROMGetRequest;
-pub use handle::EthtoolModuleEEPROMHandle;
+pub use get::EthtoolModuleEepromGetRequest;
+pub use handle::EthtoolModuleEepromHandle;

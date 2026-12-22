@@ -17,7 +17,7 @@ mod tsinfo;
 pub use builder::{
     EthtoolChannelGet, EthtoolChannelSet, EthtoolCoalesceGet,
     EthtoolFeatureGet, EthtoolFecGet, EthtoolLinkModeGet,
-    EthtoolMessageBuilder, EthtoolModuleEEPROMGet, EthtoolPauseGet,
+    EthtoolMessageBuilder, EthtoolModuleEepromGet, EthtoolPauseGet,
     EthtoolPauseSet, EthtoolRingGet, EthtoolTsInfoGet,
 };
 pub use channel::{
@@ -27,7 +27,7 @@ pub use coalesce::{EthtoolCoalesceGetRequest, EthtoolCoalesceHandle};
 #[cfg(feature = "tokio_socket")]
 pub use connection::new_connection;
 pub use connection::{new_connection_with_socket, NetlinkMessageStream};
-pub use eeprom::{EthtoolModuleEEPROMGetRequest, EthtoolModuleEEPROMHandle};
+pub use eeprom::{EthtoolModuleEepromGetRequest, EthtoolModuleEepromHandle};
 pub use error::EthtoolError;
 pub use feature::{EthtoolFeatureGetRequest, EthtoolFeatureHandle};
 pub use fec::{EthtoolFecGetRequest, EthtoolFecHandle};
