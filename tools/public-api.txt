@@ -254,7 +254,7 @@ pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolPauseSet>::autoneg(self, b
 pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolPauseSet>::rx(self, bool) -> Self
 pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolPauseSet>::tx(self, bool) -> Self
 impl<T> ethtool::EthtoolMessageBuilder<T>
-pub fn ethtool::EthtoolMessageBuilder<T>::append_nla(self, netlink_packet_ethtool::message::EthtoolAttr) -> Self
+pub fn ethtool::EthtoolMessageBuilder<T>::append_attribute(self, netlink_packet_ethtool::message::EthtoolAttr) -> Self
 pub fn ethtool::EthtoolMessageBuilder<T>::build(self) -> netlink_packet_ethtool::message::EthtoolMessage
 pub fn ethtool::EthtoolMessageBuilder<T>::dev_index(self, u32) -> Self
 pub fn ethtool::EthtoolMessageBuilder<T>::dev_name(self, impl core::convert::Into<alloc::string::String>) -> Self

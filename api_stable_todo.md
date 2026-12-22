@@ -11,7 +11,7 @@ before publishing `1.0.0-rc1`.
   group API comparable to `wl-nl80211`.
 - [ ] Settle generic attribute builder semantics. `wl-nl80211` provides
   `replace()`, `append()`, and `remove()` with deterministic sorting by
-  attribute kind. Ethtool only has `append_nla()`, so repeated typed
+  attribute kind. Ethtool only has `append_attribute()`, so repeated typed
   builder calls can emit duplicate attributes and order follows call
   order.
 - [ ] Standardize public dependency aliases across sibling crates.
@@ -42,7 +42,7 @@ Patterns to retain from the current ethtool API:
 
 ## Release-blocking decisions
 
-- [ ] Decide whether `EthtoolMessageBuilder::append_nla()` remains public.
+- [ ] Decide whether `EthtoolMessageBuilder::append_attribute()` remains public.
   It permits attributes from the wrong subsystem and duplicate attributes.
   It is useful as an advanced escape hatch but cannot be hidden after rc1
   without a breaking change.
