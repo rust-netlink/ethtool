@@ -158,16 +158,19 @@ impl<T> EthtoolMessageBuilder<T> {
 
     /// Append an arbitrary netlink attribute to the message.
     ///
-    /// When `nla` is the header attribute of this message's subsystem, its
-    /// sub-attributes are appended to the builder-managed header. Other
+    /// When `attribute` is the header attribute of this message's subsystem,
+    /// its sub-attributes are appended to the builder-managed header. Other
     /// attributes are appended in insertion order for the same attribute
     /// kind; use [`EthtoolMessageBuilder::replace_nla()`] to keep only one
     /// value for an attribute kind.
-    pub fn append_nla(mut self, nla: EthtoolAttr) -> Self {
-        match into_header_attrs(AttrScope::from_cmd(self.cmd), nla) {
+    pub fn append_attribute(mut self, attribute: EthtoolAttr) -> Self {
+        match into_header_attrs(AttrScope::from_cmd(self.cmd), attribute) {
             Ok(header) => self.header.extend(header),
-            Err(nla) => {
-                self.attrs.entry(attr_key(&nla)).or_default().push(nla);
+            Err(attribute) => {
+                self.attrs
+                    .entry(attr_key(&attribute))
+                    .or_default()
+                    .push(attribute);
             }
         }
         self
@@ -612,8 +615,12 @@ mod tests {
     #[test]
     fn replace_nla_replaces_only_same_subsystem_and_kind() {
         let message = EthtoolPauseSet::new_with_name("eth0")
-            .append_nla(EthtoolAttr::Pause(EthtoolPauseAttr::Autoneg(true)))
-            .append_nla(EthtoolAttr::Channel(EthtoolChannelAttr::RxMax(4)))
+            .append_attribute(EthtoolAttr::Pause(EthtoolPauseAttr::Autoneg(
+                true,
+            )))
+            .append_attribute(EthtoolAttr::Channel(EthtoolChannelAttr::RxMax(
+                4,
+            )))
             .replace_nla(EthtoolAttr::Pause(EthtoolPauseAttr::Autoneg(false)))
             .replace_nla(EthtoolAttr::Channel(EthtoolChannelAttr::RxMax(8)))
             .build();
@@ -633,10 +640,10 @@ mod tests {
     }
 
     #[test]
-    fn append_nla_preserves_order_of_same_kind_attributes() {
+    fn append_attribute_preserves_order_of_same_kind_attributes() {
         let message = EthtoolPauseSet::new_with_name("eth0")
-            .append_nla(EthtoolAttr::Pause(EthtoolPauseAttr::Rx(true)))
-            .append_nla(EthtoolAttr::Pause(EthtoolPauseAttr::Rx(false)))
+            .append_attribute(EthtoolAttr::Pause(EthtoolPauseAttr::Rx(true)))
+            .append_attribute(EthtoolAttr::Pause(EthtoolPauseAttr::Rx(false)))
             .build();
 
         assert_eq!(
@@ -674,9 +681,9 @@ mod tests {
     #[test]
     fn raw_header_attributes_merge_with_builder_header() {
         let message = EthtoolPauseSet::new_with_name("eth0")
-            .append_nla(EthtoolAttr::Pause(EthtoolPauseAttr::Header(vec![
-                EthtoolHeaderAttr::Flags(EthtoolHeaderFlags::Stats),
-            ])))
+            .append_attribute(EthtoolAttr::Pause(EthtoolPauseAttr::Header(
+                vec![EthtoolHeaderAttr::Flags(EthtoolHeaderFlags::Stats)],
+            )))
             .build();
 
         assert_eq!(
@@ -691,9 +698,9 @@ mod tests {
     #[test]
     fn wrong_subsystem_header_is_not_merged_into_builder_header() {
         let message = EthtoolPauseSet::new_with_name("eth0")
-            .append_nla(EthtoolAttr::Feature(EthtoolFeatureAttr::Header(vec![
-                EthtoolHeaderAttr::Flags(EthtoolHeaderFlags::Stats),
-            ])))
+            .append_attribute(EthtoolAttr::Feature(EthtoolFeatureAttr::Header(
+                vec![EthtoolHeaderAttr::Flags(EthtoolHeaderFlags::Stats)],
+            )))
             .build();
 
         assert_eq!(
