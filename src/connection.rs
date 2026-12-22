@@ -15,6 +15,14 @@ use crate::{EthtoolError, EthtoolHandle};
 
 /// A stream of unsolicited messages received from a netlink connection.
 ///
+/// This stream is part of the crate's low-level escape hatch: it yields raw
+/// `NetlinkMessage<RawGenlMessage>` items, where `RawGenlMessage` comes from
+/// the re-exported [`genl`](crate::genl) crate. Call
+/// [`RawGenlMessage::parse_into_genlmsg()`](crate::genl::RawGenlMessage::parse_into_genlmsg)
+/// with [`EthtoolMessage`](crate::EthtoolMessage) to parse an ethtool
+/// notification, or inspect the raw generic-netlink header and payload
+/// directly.
+///
 /// This type hides the underlying stream implementation so that the crate
 /// can change it without breaking the public API.
 #[derive(Debug)]
@@ -59,6 +67,19 @@ impl FusedStream for NetlinkMessageStream {
     }
 }
 
+/// Create a new ethtool generic-netlink connection using the default Tokio
+/// socket.
+///
+/// Returns the connection event loop, an [`EthtoolHandle`] for sending
+/// ethtool requests, and a [`NetlinkMessageStream`] for unsolicited
+/// messages. Spawn or await the connection event loop for requests to be
+/// processed.
+///
+/// The returned [`Connection`] and [`NetlinkMessageStream`] expose raw
+/// generic-netlink types from the re-exported [`genl`](crate::genl) and
+/// [`proto`](crate::proto) crates. They are the low-level escape hatch for
+/// socket configuration and unparsed messages; typed ethtool operations go
+/// through [`EthtoolHandle`].
 #[cfg(feature = "tokio_socket")]
 #[allow(clippy::type_complexity)]
 pub fn new_connection() -> Result<
@@ -72,6 +93,19 @@ pub fn new_connection() -> Result<
     new_connection_with_socket()
 }
 
+/// Create a new ethtool generic-netlink connection using the specified
+/// async socket type.
+///
+/// Returns the connection event loop, an [`EthtoolHandle`] for sending
+/// ethtool requests, and a [`NetlinkMessageStream`] for unsolicited
+/// messages. Spawn or await the connection event loop for requests to be
+/// processed.
+///
+/// The returned [`Connection`] and [`NetlinkMessageStream`] expose raw
+/// generic-netlink types from the re-exported [`genl`](crate::genl) and
+/// [`proto`](crate::proto) crates. They are the low-level escape hatch for
+/// socket configuration and unparsed messages; typed ethtool operations go
+/// through [`EthtoolHandle`].
 #[allow(clippy::type_complexity)]
 pub fn new_connection_with_socket<S>() -> Result<
     (

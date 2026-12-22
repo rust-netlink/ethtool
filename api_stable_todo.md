@@ -29,6 +29,11 @@ Patterns to retain from the current ethtool API:
 - Request types are consistently `Clone + Debug + #[must_use]`.
 - The connection notification receiver is wrapped in
   `NetlinkMessageStream`.
+- The low-level connection API keeps raw generic-netlink types from the
+  re-exported `genl` and `proto` crates: `new_connection*()` returns
+  `Connection<RawGenlMessage, S>` and `NetlinkMessageStream` yields
+  `NetlinkMessage<RawGenlMessage>`. This matches `wl-nl80211` and keeps
+  socket configuration and unparsed messages available to advanced callers.
 - `EthtoolError::RequestFailed` retains the original `GenetlinkError`
   source.
 - UAPI acronyms are normalized as Rust words (`EthtoolModuleEepromGet`,
@@ -37,11 +42,6 @@ Patterns to retain from the current ethtool API:
 
 ## Release-blocking decisions
 
-- [ ] Decide whether raw generic-netlink types remain part of the
-  low-level escape hatch. `NetlinkMessageStream` still yields
-  `NetlinkMessage<RawGenlMessage>`, and `new_connection_with_socket()`
-  returns a `Connection<RawGenlMessage, S>`. The upstream crates are now
-  re-exported, but the raw types still freeze the transport model.
 - [ ] Decide whether `EthtoolMessageBuilder::append_nla()` remains public.
   It permits attributes from the wrong subsystem and duplicate attributes.
   It is useful as an advanced escape hatch but cannot be hidden after rc1
