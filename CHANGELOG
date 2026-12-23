@@ -1,4 +1,73 @@
 # Changelog
+## [1.0.0-rc1] - 2026-12-23
+### Breaking changes
+ - API break: adopt `netlink-packet-core` 1.0.0, `genetlink` 1.0.0-rc3,
+   `netlink-packet-generic` 1.0.0-rc3, `netlink-proto` 1.0.0-rc4,
+   `netlink-sys` 1.0.0-rc3, and `netlink-packet-ethtool` 1.0.0-rc1.
+   Check the upstream crates' release notes for their 1.0 API changes.
+   (c3d8b08, b6247c2)
+ - API break: move ethtool packet parsing, emission, and wire types to
+   `netlink-packet-ethtool` and re-export them from this crate. Notable
+   renames include `EthtoolHeader` to `EthtoolHeaderAttr`,
+   `EthtoolMessage::nlas` to `attrs`, `EthtoolModuleEEPROMAttr` to
+   `EthtoolModuleEepromAttr`, and `EthtoolFecStat` to
+   `EthtoolFecStatAttr`. Header flags now use `EthtoolHeaderFlags`
+   bitflags, and bitset types are non-exhaustive. (b6247c2)
+ - API break: re-export the generic-netlink crate as `genl` instead of
+   `genetlink`, and expose `packet_core`, `packet_ethtool`,
+   `packet_generic`, `proto`, and `sys`. (b6247c2, 8b5dade)
+ - API break: build complete `EthtoolMessage` values with
+   `EthtoolMessageBuilder` before handing them to subsystem handles. Query
+   `execute()` methods now return a stream of `EthtoolMessage` values
+   directly instead of an async `Result` wrapping a stream of
+   `GenlMessage<EthtoolMessage>`. (c77d5e9)
+ - API break: make `EthtoolHandle` opaque and make subsystem accessors and
+   requests take `&self`. (c77d5e9)
+ - API break: return `EthtoolError` from connection constructors and make
+   `EthtoolError` non-exhaustive while dropping `Clone`, `Eq`, and
+   `PartialEq`. `RequestFailed` now holds the source `GenetlinkError`, and
+   failed dump completion is reported through `NetlinkDoneError`.
+   (c77d5e9, 7a58941)
+ - API break: normalize module EEPROM names to
+   `EthtoolModuleEepromGet`, `EthtoolModuleEepromGetRequest`, and
+   `EthtoolModuleEepromHandle`. (47be1ba)
+ - API break: rename the message-builder escape hatches from `*_nla()` to
+   `append_attribute()`, `replace_attribute()`, and `remove_attribute()`.
+   (f675320, 7130288)
+
+### New features
+ - Add command-specific message builders and request objects for pause,
+   features, link modes, rings, coalesce, timestamping, FEC, channels, and
+   module EEPROM. Typed setters replace previous values, attributes are
+   emitted in deterministic kind order, and raw attribute helpers remain
+   available. (c77d5e9, 7914bc8)
+ - Add `execute_with_reply()` to pause and channel set requests for
+   commands whose kernel reply is optional. `execute()` keeps discarding
+   the optional reply. (d9013c2)
+ - Add `EthtoolHandle::clear_family_cache()` and
+   `invalidate_family_cache()`. (c77d5e9)
+ - Allow wrapping `GenetlinkHandle` or
+   `ConnectionHandle<RawGenlMessage>` through `From` for `EthtoolHandle`,
+   and document parsing ethtool notifications from the raw
+   `NetlinkMessageStream`. (d234715)
+
+### Bug fixes
+ - Reject interface names that are too long or contain a NUL byte instead
+   of truncating them. (70e9eb2)
+ - Preserve name-less bitset bits so captured replies round-trip byte for
+   byte. (f5abc3f)
+ - Treat any nonzero `NLA_U8` boolean as true, matching kernel semantics.
+   (18919e3)
+ - Prevent repeated typed builder calls from emitting duplicate
+   attributes and make attribute order independent of call order.
+   (7914bc8)
+ - Drain set replies, report multiple or unexpected replies, forward
+   `NLMSG_DONE`, and surface truncated dumps as errors. (c77d5e9, d9013c2)
+ - Gate examples and integration tests on `tokio_socket`, gate the README
+   doctest, and add public API compile tests and a checked API snapshot.
+   (688fb23, 8fdb646, be67943, 0a126e7)
+ - Add repository and Rust 1.85 MSRV metadata. (03e7edf)
+
 ## [0.4.0] - 2026-11-04
 ### Breaking changes
  - N/A
