@@ -161,8 +161,8 @@ impl<T> EthtoolMessageBuilder<T> {
     /// When `attribute` is the header attribute of this message's subsystem,
     /// its sub-attributes are appended to the builder-managed header. Other
     /// attributes are appended in insertion order for the same attribute
-    /// kind; use [`EthtoolMessageBuilder::replace_nla()`] to keep only one
-    /// value for an attribute kind.
+    /// kind; use [`EthtoolMessageBuilder::replace_attribute()`] to keep only
+    /// one value for an attribute kind.
     pub fn append_attribute(mut self, attribute: EthtoolAttr) -> Self {
         match into_header_attrs(AttrScope::from_cmd(self.cmd), attribute) {
             Ok(header) => self.header.extend(header),
@@ -176,16 +176,16 @@ impl<T> EthtoolMessageBuilder<T> {
         self
     }
 
-    /// Add `nla`, replacing any existing attributes of the same subsystem and
-    /// kind.
+    /// Add `attribute`, replacing any existing attributes of the same
+    /// subsystem and kind.
     ///
-    /// When `nla` is the header attribute of this message's subsystem, its
-    /// sub-attributes replace the builder-managed header.
-    pub fn replace_nla(mut self, nla: EthtoolAttr) -> Self {
-        match into_header_attrs(AttrScope::from_cmd(self.cmd), nla) {
+    /// When `attribute` is the header attribute of this message's subsystem,
+    /// its sub-attributes replace the builder-managed header.
+    pub fn replace_attribute(mut self, attribute: EthtoolAttr) -> Self {
+        match into_header_attrs(AttrScope::from_cmd(self.cmd), attribute) {
             Ok(header) => self.header = header,
-            Err(nla) => {
-                self.attrs.insert(attr_key(&nla), vec![nla]);
+            Err(attribute) => {
+                self.attrs.insert(attr_key(&attribute), vec![attribute]);
             }
         }
         self
@@ -196,7 +196,7 @@ impl<T> EthtoolMessageBuilder<T> {
     /// `kind` is masked with [`NLA_TYPE_MASK`], so flag-bearing kinds such as
     /// a nested attribute kind can be passed directly. Removing the header
     /// kind clears the header attributes.
-    pub fn remove_nla(mut self, kind: u16) -> Self {
+    pub fn remove_attribute(mut self, kind: u16) -> Self {
         let kind = kind & NLA_TYPE_MASK;
         if kind == HEADER_KIND {
             self.header.clear();
@@ -354,45 +354,51 @@ define_message_type!(
 impl EthtoolMessageBuilder<EthtoolPauseSet> {
     /// Set pause auto-negotiation.
     pub fn autoneg(self, enabled: bool) -> Self {
-        self.replace_nla(EthtoolAttr::Pause(EthtoolPauseAttr::Autoneg(enabled)))
+        self.replace_attribute(EthtoolAttr::Pause(EthtoolPauseAttr::Autoneg(
+            enabled,
+        )))
     }
 
     /// Set RX pause frames.
     pub fn rx(self, enabled: bool) -> Self {
-        self.replace_nla(EthtoolAttr::Pause(EthtoolPauseAttr::Rx(enabled)))
+        self.replace_attribute(EthtoolAttr::Pause(EthtoolPauseAttr::Rx(
+            enabled,
+        )))
     }
 
     /// Set TX pause frames.
     pub fn tx(self, enabled: bool) -> Self {
-        self.replace_nla(EthtoolAttr::Pause(EthtoolPauseAttr::Tx(enabled)))
+        self.replace_attribute(EthtoolAttr::Pause(EthtoolPauseAttr::Tx(
+            enabled,
+        )))
     }
 }
 
 impl EthtoolMessageBuilder<EthtoolChannelSet> {
     /// Set the number of RX channels.
     pub fn rx_count(self, count: u32) -> Self {
-        self.replace_nla(EthtoolAttr::Channel(EthtoolChannelAttr::RxCount(
-            count,
-        )))
+        self.replace_attribute(EthtoolAttr::Channel(
+            EthtoolChannelAttr::RxCount(count),
+        ))
     }
 
     /// Set the number of TX channels.
     pub fn tx_count(self, count: u32) -> Self {
-        self.replace_nla(EthtoolAttr::Channel(EthtoolChannelAttr::TxCount(
-            count,
-        )))
+        self.replace_attribute(EthtoolAttr::Channel(
+            EthtoolChannelAttr::TxCount(count),
+        ))
     }
 
     /// Set the number of other channels.
     pub fn other_count(self, count: u32) -> Self {
-        self.replace_nla(EthtoolAttr::Channel(EthtoolChannelAttr::OtherCount(
-            count,
-        )))
+        self.replace_attribute(EthtoolAttr::Channel(
+            EthtoolChannelAttr::OtherCount(count),
+        ))
     }
 
     /// Set the number of combined channels.
     pub fn combined_count(self, count: u32) -> Self {
-        self.replace_nla(EthtoolAttr::Channel(
+        self.replace_attribute(EthtoolAttr::Channel(
             EthtoolChannelAttr::CombinedCount(count),
         ))
     }
@@ -401,35 +407,35 @@ impl EthtoolMessageBuilder<EthtoolChannelSet> {
 impl EthtoolMessageBuilder<EthtoolModuleEepromGet> {
     /// Set the EEPROM read offset.
     pub fn offset(self, offset: u32) -> Self {
-        self.replace_nla(EthtoolAttr::ModuleEeprom(
+        self.replace_attribute(EthtoolAttr::ModuleEeprom(
             EthtoolModuleEepromAttr::Offset(offset),
         ))
     }
 
     /// Set the number of EEPROM bytes to read.
     pub fn length(self, length: u32) -> Self {
-        self.replace_nla(EthtoolAttr::ModuleEeprom(
+        self.replace_attribute(EthtoolAttr::ModuleEeprom(
             EthtoolModuleEepromAttr::Length(length),
         ))
     }
 
     /// Set the EEPROM page.
     pub fn page(self, page: u8) -> Self {
-        self.replace_nla(EthtoolAttr::ModuleEeprom(
+        self.replace_attribute(EthtoolAttr::ModuleEeprom(
             EthtoolModuleEepromAttr::Page(page),
         ))
     }
 
     /// Set the EEPROM bank.
     pub fn bank(self, bank: u8) -> Self {
-        self.replace_nla(EthtoolAttr::ModuleEeprom(
+        self.replace_attribute(EthtoolAttr::ModuleEeprom(
             EthtoolModuleEepromAttr::Bank(bank),
         ))
     }
 
     /// Set the EEPROM I2C address.
     pub fn i2c_address(self, address: u8) -> Self {
-        self.replace_nla(EthtoolAttr::ModuleEeprom(
+        self.replace_attribute(EthtoolAttr::ModuleEeprom(
             EthtoolModuleEepromAttr::I2cAddress(address),
         ))
     }
@@ -613,7 +619,7 @@ mod tests {
     }
 
     #[test]
-    fn replace_nla_replaces_only_same_subsystem_and_kind() {
+    fn replace_attribute_replaces_only_same_subsystem_and_kind() {
         let message = EthtoolPauseSet::new_with_name("eth0")
             .append_attribute(EthtoolAttr::Pause(EthtoolPauseAttr::Autoneg(
                 true,
@@ -621,8 +627,12 @@ mod tests {
             .append_attribute(EthtoolAttr::Channel(EthtoolChannelAttr::RxMax(
                 4,
             )))
-            .replace_nla(EthtoolAttr::Pause(EthtoolPauseAttr::Autoneg(false)))
-            .replace_nla(EthtoolAttr::Channel(EthtoolChannelAttr::RxMax(8)))
+            .replace_attribute(EthtoolAttr::Pause(EthtoolPauseAttr::Autoneg(
+                false,
+            )))
+            .replace_attribute(EthtoolAttr::Channel(EthtoolChannelAttr::RxMax(
+                8,
+            )))
             .build();
 
         // `Pause::Autoneg` and `Channel::RxMax` share bare attribute kind 2
@@ -659,12 +669,12 @@ mod tests {
     }
 
     #[test]
-    fn remove_nla_removes_matching_attribute() {
+    fn remove_attribute_removes_matching_attribute() {
         let rx_kind = EthtoolPauseAttr::Rx(true).kind();
         let message = EthtoolPauseSet::new_with_name("eth0")
             .autoneg(true)
             .rx(true)
-            .remove_nla(rx_kind)
+            .remove_attribute(rx_kind)
             .build();
 
         assert_eq!(

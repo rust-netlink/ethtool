@@ -259,8 +259,8 @@ pub fn ethtool::EthtoolMessageBuilder<T>::build(self) -> netlink_packet_ethtool:
 pub fn ethtool::EthtoolMessageBuilder<T>::dev_index(self, u32) -> Self
 pub fn ethtool::EthtoolMessageBuilder<T>::dev_name(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn ethtool::EthtoolMessageBuilder<T>::header_flags(self, netlink_packet_ethtool::header::EthtoolHeaderFlags) -> Self
-pub fn ethtool::EthtoolMessageBuilder<T>::remove_nla(self, u16) -> Self
-pub fn ethtool::EthtoolMessageBuilder<T>::replace_nla(self, netlink_packet_ethtool::message::EthtoolAttr) -> Self
+pub fn ethtool::EthtoolMessageBuilder<T>::remove_attribute(self, u16) -> Self
+pub fn ethtool::EthtoolMessageBuilder<T>::replace_attribute(self, netlink_packet_ethtool::message::EthtoolAttr) -> Self
 impl<T: core::clone::Clone> core::clone::Clone for ethtool::EthtoolMessageBuilder<T>
 pub fn ethtool::EthtoolMessageBuilder<T>::clone(&self) -> Self
 impl<T: core::fmt::Debug> core::fmt::Debug for ethtool::EthtoolMessageBuilder<T>
