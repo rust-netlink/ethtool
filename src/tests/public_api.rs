@@ -11,15 +11,15 @@ use crate::{
     EthtoolChannelParsed, EthtoolChannelSet, EthtoolChannelSetRequest,
     EthtoolCmd, EthtoolCoalesceAttr, EthtoolCoalesceGet,
     EthtoolCoalesceGetRequest, EthtoolCoalesceHandle,
-    EthtoolCoalesceIrqModerationAttr, EthtoolCoalesceProfileAttr,
-    EthtoolCoalesceSet, EthtoolCoalesceSetRequest, EthtoolError,
-    EthtoolFeatureAttr, EthtoolFeatureGet, EthtoolFeatureGetRequest,
-    EthtoolFeatureHandle, EthtoolFeatureSet, EthtoolFeatureSetRequest,
-    EthtoolFecAttr, EthtoolFecGet, EthtoolFecGetRequest, EthtoolFecHandle,
-    EthtoolFecMode, EthtoolFecParsed, EthtoolFecSet, EthtoolFecSetRequest,
-    EthtoolFecStatAttr, EthtoolHandle, EthtoolHeaderAttr, EthtoolHeaderFlags,
-    EthtoolInterfaceHeader, EthtoolLinkModeAttr,
-    EthtoolLinkModeControllerSubordinateCfg,
+    EthtoolCoalesceIrqModerationAttr, EthtoolCoalesceParsed,
+    EthtoolCoalesceProfileAttr, EthtoolCoalesceSet, EthtoolCoalesceSetRequest,
+    EthtoolError, EthtoolFeatureAttr, EthtoolFeatureGet,
+    EthtoolFeatureGetRequest, EthtoolFeatureHandle, EthtoolFeatureParsed,
+    EthtoolFeatureSet, EthtoolFeatureSetRequest, EthtoolFecAttr, EthtoolFecGet,
+    EthtoolFecGetRequest, EthtoolFecHandle, EthtoolFecMode, EthtoolFecParsed,
+    EthtoolFecSet, EthtoolFecSetRequest, EthtoolFecStatAttr, EthtoolHandle,
+    EthtoolHeaderAttr, EthtoolHeaderFlags, EthtoolInterfaceHeader,
+    EthtoolLinkModeAttr, EthtoolLinkModeControllerSubordinateCfg,
     EthtoolLinkModeControllerSubordinateState, EthtoolLinkModeDuplex,
     EthtoolLinkModeGet, EthtoolLinkModeGetRequest, EthtoolLinkModeHandle,
     EthtoolLinkModeParsed, EthtoolLinkModeRateMatching, EthtoolLinkModeSet,
@@ -162,6 +162,8 @@ fn public_request_and_builder_types_are_nameable() {
     let _ = type_name::<Option<EthtoolRingParsed>>();
     let _ = type_name::<Option<EthtoolFecParsed>>();
     let _ = type_name::<Option<EthtoolLinkModeParsed>>();
+    let _ = type_name::<Option<EthtoolCoalesceParsed>>();
+    let _ = type_name::<Option<EthtoolFeatureParsed>>();
 }
 
 #[test]
