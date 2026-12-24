@@ -27,7 +27,8 @@ pub use channel::{
     EthtoolChannelSetRequest,
 };
 pub use coalesce::{
-    EthtoolCoalesceGetRequest, EthtoolCoalesceHandle, EthtoolCoalesceSetRequest,
+    EthtoolCoalesceGetRequest, EthtoolCoalesceHandle, EthtoolCoalesceParsed,
+    EthtoolCoalesceSetRequest,
 };
 #[cfg(feature = "tokio_socket")]
 pub use connection::new_connection;
@@ -35,7 +36,8 @@ pub use connection::{new_connection_with_socket, NetlinkMessageStream};
 pub use eeprom::{EthtoolModuleEepromGetRequest, EthtoolModuleEepromHandle};
 pub use error::EthtoolError;
 pub use feature::{
-    EthtoolFeatureGetRequest, EthtoolFeatureHandle, EthtoolFeatureSetRequest,
+    EthtoolFeatureGetRequest, EthtoolFeatureHandle, EthtoolFeatureParsed,
+    EthtoolFeatureSetRequest,
 };
 pub use fec::{
     EthtoolFecGetRequest, EthtoolFecHandle, EthtoolFecParsed,
