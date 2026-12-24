@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: MIT
 
-use futures_util::StreamExt;
-
 use crate::{
+    handle::{collect_dump_parsed, collect_single_parsed},
     EthtoolError, EthtoolHandle, EthtoolMessage, EthtoolPauseGet,
     EthtoolPauseGetRequest, EthtoolPauseParsed, EthtoolPauseSetRequest,
 };
@@ -18,24 +17,9 @@ impl EthtoolHandle {
         iface_name: &str,
     ) -> Result<EthtoolPauseParsed, EthtoolError> {
         let message = EthtoolPauseGet::new_with_name(iface_name).build();
-        let mut stream =
+        let stream =
             EthtoolPauseGetRequest::new(self.clone(), message).execute();
-
-        let mut configs = Vec::new();
-        while let Some(config) = stream.next().await {
-            configs.push(EthtoolPauseParsed::try_from(config?)?);
-        }
-
-        match configs.len() {
-            1 => Ok(configs.remove(0)),
-            0 => Err(EthtoolError::Bug(format!(
-                "Got no pause reply from kernel for interface `{iface_name}`"
-            ))),
-            count => Err(EthtoolError::Bug(format!(
-                "Got {count} pause replies from kernel for interface \
-                 `{iface_name}`"
-            ))),
-        }
+        collect_single_parsed(stream, iface_name).await
     }
 
     /// Retrieve the pause configuration of all interfaces (equivalent to
@@ -44,15 +28,9 @@ impl EthtoolHandle {
         &self,
     ) -> Result<Vec<EthtoolPauseParsed>, EthtoolError> {
         let message = EthtoolPauseGet::new().build();
-        let mut stream =
+        let stream =
             EthtoolPauseGetRequest::new(self.clone(), message).execute();
-
-        let mut configs = Vec::new();
-        while let Some(config) = stream.next().await {
-            configs.push(EthtoolPauseParsed::try_from(config?)?);
-        }
-
-        Ok(configs)
+        collect_dump_parsed(stream).await
     }
 
     /// Apply a pause configuration (equivalent to `ethtool -A eth1 ...`).

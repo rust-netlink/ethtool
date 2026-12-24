@@ -1,9 +1,41 @@
 // SPDX-License-Identifier: MIT
 
 use crate::{
-    EthtoolCoalesceGet, EthtoolCoalesceGetRequest, EthtoolCoalesceSetRequest,
-    EthtoolHandle, EthtoolMessage,
+    handle::{collect_dump_parsed, collect_single_parsed},
+    EthtoolCoalesceGet, EthtoolCoalesceGetRequest, EthtoolCoalesceParsed,
+    EthtoolCoalesceSetRequest, EthtoolError, EthtoolHandle, EthtoolMessage,
 };
+
+impl EthtoolHandle {
+    /// Retrieve the coalescing configuration of `iface_name`.
+    pub async fn get_coalesce(
+        &self,
+        iface_name: &str,
+    ) -> Result<EthtoolCoalesceParsed, EthtoolError> {
+        let message = EthtoolCoalesceGet::new_with_name(iface_name).build();
+        let stream =
+            EthtoolCoalesceGetRequest::new(self.clone(), message).execute();
+        collect_single_parsed(stream, iface_name).await
+    }
+
+    /// Retrieve the coalescing configuration of all interfaces.
+    pub async fn dump_coalesce(
+        &self,
+    ) -> Result<Vec<EthtoolCoalesceParsed>, EthtoolError> {
+        let message = EthtoolCoalesceGet::new().build();
+        let stream =
+            EthtoolCoalesceGetRequest::new(self.clone(), message).execute();
+        collect_dump_parsed(stream).await
+    }
+
+    /// Apply a coalescing configuration.
+    pub async fn apply_coalesce(
+        &self,
+        config: EthtoolCoalesceParsed,
+    ) -> Result<(), EthtoolError> {
+        self.coalesce().set(config.build()?).execute().await
+    }
+}
 
 #[derive(Clone, Debug)]
 pub struct EthtoolCoalesceHandle(EthtoolHandle);

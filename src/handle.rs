@@ -23,10 +23,10 @@ use crate::{
 
 /// Entry point for ethtool generic netlink requests.
 ///
-/// The subsystem accessors build typed requests. Only the pause helpers
-/// (`get_pause()` and `dump_pause()`) return parsed configuration; other
-/// subsystem queries are low-level and yield [`EthtoolMessage`] replies whose
-/// attributes are inspected through [`EthtoolAttr`].
+/// The subsystem accessors build typed requests and expose their raw
+/// [`EthtoolMessage`] stream, whose attributes are inspected through
+/// [`EthtoolAttr`]. Parsed `get_*()` and `dump_*()` helpers return typed
+/// configurations, and writable subsystems provide `apply_*()` helpers.
 ///
 /// A handle is normally obtained from `new_connection()` or
 /// [`new_connection_with_socket()`](crate::new_connection_with_socket), or
@@ -171,6 +171,41 @@ pub(crate) fn ethtool_execute_get(
             },
         ),
     ))
+}
+
+pub(crate) async fn collect_single_parsed<T>(
+    mut stream: impl Stream<Item = Result<EthtoolMessage, EthtoolError>> + Unpin,
+    iface_name: &str,
+) -> Result<T, EthtoolError>
+where
+    T: TryFrom<EthtoolMessage, Error = EthtoolError>,
+{
+    let mut parsed = Vec::new();
+    while let Some(reply) = stream.next().await {
+        parsed.push(T::try_from(reply?)?);
+    }
+    match parsed.len() {
+        1 => Ok(parsed.remove(0)),
+        0 => Err(EthtoolError::Bug(format!(
+            "Got no reply from kernel for interface `{iface_name}`"
+        ))),
+        count => Err(EthtoolError::Bug(format!(
+            "Got {count} replies from kernel for interface `{iface_name}`"
+        ))),
+    }
+}
+
+pub(crate) async fn collect_dump_parsed<T>(
+    mut stream: impl Stream<Item = Result<EthtoolMessage, EthtoolError>> + Unpin,
+) -> Result<Vec<T>, EthtoolError>
+where
+    T: TryFrom<EthtoolMessage, Error = EthtoolError>,
+{
+    let mut parsed = Vec::new();
+    while let Some(reply) = stream.next().await {
+        parsed.push(T::try_from(reply?)?);
+    }
+    Ok(parsed)
 }
 
 pub(crate) async fn ethtool_execute_set(
