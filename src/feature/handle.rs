@@ -1,9 +1,42 @@
 // SPDX-License-Identifier: MIT
 
 use crate::{
-    EthtoolFeatureGet, EthtoolFeatureGetRequest, EthtoolFeatureSetRequest,
-    EthtoolHandle, EthtoolMessage,
+    handle::{collect_dump_parsed, collect_single_parsed},
+    EthtoolError, EthtoolFeatureGet, EthtoolFeatureGetRequest,
+    EthtoolFeatureParsed, EthtoolFeatureSetRequest, EthtoolHandle,
+    EthtoolMessage,
 };
+
+impl EthtoolHandle {
+    /// Retrieve the feature configuration of `iface_name`.
+    pub async fn get_feature(
+        &self,
+        iface_name: &str,
+    ) -> Result<EthtoolFeatureParsed, EthtoolError> {
+        let message = EthtoolFeatureGet::new_with_name(iface_name).build();
+        let stream =
+            EthtoolFeatureGetRequest::new(self.clone(), message).execute();
+        collect_single_parsed(stream, iface_name).await
+    }
+
+    /// Retrieve the feature configuration of all interfaces.
+    pub async fn dump_feature(
+        &self,
+    ) -> Result<Vec<EthtoolFeatureParsed>, EthtoolError> {
+        let message = EthtoolFeatureGet::new().build();
+        let stream =
+            EthtoolFeatureGetRequest::new(self.clone(), message).execute();
+        collect_dump_parsed(stream).await
+    }
+
+    /// Apply a feature configuration.
+    pub async fn apply_feature(
+        &self,
+        config: EthtoolFeatureParsed,
+    ) -> Result<(), EthtoolError> {
+        self.feature().set(config.build()?).execute().await
+    }
+}
 
 #[derive(Clone, Debug)]
 pub struct EthtoolFeatureHandle(EthtoolHandle);
