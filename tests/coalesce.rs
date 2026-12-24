@@ -10,7 +10,7 @@ mod common;
 
 use ethtool::{
     EthtoolAttr, EthtoolCmd, EthtoolCoalesceAttr, EthtoolCoalesceGet,
-    EthtoolCoalesceSet, EthtoolHeaderAttr,
+    EthtoolHeaderAttr,
 };
 use futures_util::stream::StreamExt;
 
@@ -45,6 +45,16 @@ async fn query_coalesce_netdevsim() {
         }
         nla => panic!("unexpected first coalesce attribute {nla:?}"),
     }
+
+    let parsed = handle
+        .get_coalesce(&iface_name)
+        .await
+        .expect("failed to parse the coalesce configuration");
+    assert_eq!(
+        parsed.header.iface_name.as_deref(),
+        Some(iface_name.as_str())
+    );
+    assert!(parsed.rx_usecs.is_some());
 }
 
 #[tokio::test]
@@ -55,10 +65,12 @@ async fn set_coalesce_netdevsim() {
     };
 
     let handle = common::connect().await;
-    let message = EthtoolCoalesceSet::new_with_name(&iface_name)
-        .rx_usecs(10)
-        .build();
-    if let Err(err) = handle.coalesce().set(message).execute().await {
+    let mut config = handle
+        .get_coalesce(&iface_name)
+        .await
+        .expect("failed to request the coalesce configuration");
+    config.rx_usecs = Some(10);
+    if let Err(err) = handle.apply_coalesce(config).await {
         if common::is_skippable(&err) {
             eprintln!("skipped set_coalesce_netdevsim: {err}");
             return;

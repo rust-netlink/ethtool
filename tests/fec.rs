@@ -9,8 +9,7 @@
 mod common;
 
 use ethtool::{
-    EthtoolAttr, EthtoolBit, EthtoolBitset, EthtoolBitsetValue, EthtoolCmd,
-    EthtoolFecAttr, EthtoolFecGet, EthtoolFecSet, EthtoolHeaderAttr,
+    EthtoolAttr, EthtoolCmd, EthtoolFecAttr, EthtoolFecGet, EthtoolHeaderAttr,
 };
 use futures_util::stream::StreamExt;
 
@@ -43,6 +42,16 @@ async fn query_fec_netdevsim() {
         }
         nla => panic!("unexpected first FEC attribute {nla:?}"),
     }
+
+    let parsed = handle
+        .get_fec(&iface_name)
+        .await
+        .expect("failed to parse the FEC configuration");
+    assert_eq!(
+        parsed.header.iface_name.as_deref(),
+        Some(iface_name.as_str())
+    );
+    assert!(parsed.modes.is_some());
 }
 
 #[tokio::test]
@@ -52,16 +61,13 @@ async fn set_fec_netdevsim() {
         return;
     };
 
-    let modes = EthtoolBitset::new(
-        0,
-        EthtoolBitsetValue::BitsNoMask(vec![EthtoolBit::named("RS", true)]),
-    );
     let handle = common::connect().await;
-    let message = EthtoolFecSet::new_with_name(&iface_name)
-        .modes(modes)
-        .auto(false)
-        .build();
-    if let Err(err) = handle.fec().set(message).execute().await {
+    let mut config = handle
+        .get_fec(&iface_name)
+        .await
+        .expect("failed to request the FEC configuration");
+    config.auto = Some(false);
+    if let Err(err) = handle.apply_fec(config).await {
         if common::is_skippable(&err) {
             eprintln!("skipped set_fec_netdevsim: {err}");
             return;

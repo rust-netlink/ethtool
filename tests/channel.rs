@@ -9,8 +9,8 @@
 mod common;
 
 use ethtool::{
-    EthtoolAttr, EthtoolChannelAttr, EthtoolChannelGet, EthtoolChannelSet,
-    EthtoolCmd, EthtoolHeaderAttr,
+    EthtoolAttr, EthtoolChannelAttr, EthtoolChannelGet, EthtoolCmd,
+    EthtoolHeaderAttr,
 };
 use futures_util::stream::StreamExt;
 
@@ -45,6 +45,22 @@ async fn query_channels_netdevsim() {
         }
         nla => panic!("unexpected first channel attribute {nla:?}"),
     }
+
+    let parsed = handle
+        .get_channel(&iface_name)
+        .await
+        .expect("failed to parse the channel configuration");
+    assert_eq!(
+        parsed.header.iface_name.as_deref(),
+        Some(iface_name.as_str())
+    );
+    assert!(parsed.combined_count.is_some());
+
+    let dumped = handle
+        .dump_channel()
+        .await
+        .expect("failed to dump channel configurations");
+    assert!(!dumped.is_empty());
 }
 
 #[tokio::test]
@@ -57,17 +73,16 @@ async fn set_channel_count_netdevsim() {
     };
 
     let handle = common::connect().await;
-    let message = EthtoolChannelSet::new_with_name(&iface_name)
-        .combined_count(1)
-        .build();
-    match handle.channel().set(message).execute_with_reply().await {
-        Ok(None) => {}
-        Ok(Some(reply)) => {
-            panic!("unexpected channel set reply: {reply:?}");
-        }
-        Err(err) if common::is_skippable(&err) => {
+    let mut config = handle
+        .get_channel(&iface_name)
+        .await
+        .expect("failed to request the channel configuration");
+    config.combined_count = Some(1);
+    if let Err(err) = handle.apply_channel(config).await {
+        if common::is_skippable(&err) {
             eprintln!("skipped set_channel_count_netdevsim: {err}");
+            return;
         }
-        Err(err) => panic!("failed to set the channel count: {err}"),
+        panic!("failed to set the channel count: {err}");
     }
 }
