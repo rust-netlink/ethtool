@@ -16,23 +16,30 @@ mod tsinfo;
 
 pub use builder::{
     EthtoolChannelGet, EthtoolChannelSet, EthtoolCoalesceGet,
-    EthtoolFeatureGet, EthtoolFecGet, EthtoolLinkModeGet,
+    EthtoolCoalesceSet, EthtoolFeatureGet, EthtoolFeatureSet, EthtoolFecGet,
+    EthtoolFecSet, EthtoolLinkModeGet, EthtoolLinkModeSet,
     EthtoolMessageBuilder, EthtoolModuleEepromGet, EthtoolPauseGet,
-    EthtoolPauseSet, EthtoolRingGet, EthtoolTsInfoGet,
+    EthtoolPauseSet, EthtoolRingGet, EthtoolRingSet, EthtoolTsInfoGet,
 };
 pub use channel::{
     EthtoolChannelGetRequest, EthtoolChannelHandle, EthtoolChannelSetRequest,
 };
-pub use coalesce::{EthtoolCoalesceGetRequest, EthtoolCoalesceHandle};
+pub use coalesce::{
+    EthtoolCoalesceGetRequest, EthtoolCoalesceHandle, EthtoolCoalesceSetRequest,
+};
 #[cfg(feature = "tokio_socket")]
 pub use connection::new_connection;
 pub use connection::{new_connection_with_socket, NetlinkMessageStream};
 pub use eeprom::{EthtoolModuleEepromGetRequest, EthtoolModuleEepromHandle};
 pub use error::EthtoolError;
-pub use feature::{EthtoolFeatureGetRequest, EthtoolFeatureHandle};
-pub use fec::{EthtoolFecGetRequest, EthtoolFecHandle};
+pub use feature::{
+    EthtoolFeatureGetRequest, EthtoolFeatureHandle, EthtoolFeatureSetRequest,
+};
+pub use fec::{EthtoolFecGetRequest, EthtoolFecHandle, EthtoolFecSetRequest};
 pub use handle::EthtoolHandle;
-pub use link_mode::{EthtoolLinkModeGetRequest, EthtoolLinkModeHandle};
+pub use link_mode::{
+    EthtoolLinkModeGetRequest, EthtoolLinkModeHandle, EthtoolLinkModeSetRequest,
+};
 pub use netlink_packet_ethtool::{
     EthtoolAttr, EthtoolBit, EthtoolBitset, EthtoolBitsetValue,
     EthtoolChannelAttr, EthtoolCmd, EthtoolCoalesceAttr,
@@ -49,7 +56,9 @@ pub use pause::{
     EthtoolPauseGetRequest, EthtoolPauseHandle, EthtoolPauseParsed,
     EthtoolPauseSetRequest,
 };
-pub use ring::{EthtoolRingGetRequest, EthtoolRingHandle};
+pub use ring::{
+    EthtoolRingGetRequest, EthtoolRingHandle, EthtoolRingSetRequest,
+};
 pub use tsinfo::{EthtoolTsInfoGetRequest, EthtoolTsInfoHandle};
 
 pub(crate) use handle::{ethtool_execute_get, ethtool_execute_set};

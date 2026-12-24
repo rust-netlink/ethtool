@@ -5,10 +5,12 @@ use std::{collections::BTreeMap, marker::PhantomData};
 use netlink_packet_core::{Nla, NLA_TYPE_MASK};
 
 use crate::{
-    EthtoolAttr, EthtoolChannelAttr, EthtoolCmd, EthtoolCoalesceAttr,
-    EthtoolFeatureAttr, EthtoolFecAttr, EthtoolHeaderAttr, EthtoolHeaderFlags,
-    EthtoolLinkModeAttr, EthtoolMessage, EthtoolModuleEepromAttr,
-    EthtoolPauseAttr, EthtoolRingAttr, EthtoolTsInfoAttr,
+    EthtoolAttr, EthtoolBitset, EthtoolChannelAttr, EthtoolCmd,
+    EthtoolCoalesceAttr, EthtoolCoalesceProfileAttr, EthtoolFeatureAttr,
+    EthtoolFecAttr, EthtoolHeaderAttr, EthtoolHeaderFlags, EthtoolLinkModeAttr,
+    EthtoolLinkModeControllerSubordinateCfg, EthtoolLinkModeDuplex,
+    EthtoolMessage, EthtoolModuleEepromAttr, EthtoolPauseAttr, EthtoolRingAttr,
+    EthtoolTcpDataSplit, EthtoolTsInfoAttr,
 };
 
 const HEADER_KIND: u16 = 1;
@@ -53,12 +55,12 @@ impl AttrScope {
     fn from_cmd(cmd: EthtoolCmd) -> Self {
         match cmd {
             EthtoolCmd::PauseGet | EthtoolCmd::PauseSet => Self::Pause,
-            EthtoolCmd::FeatureGet => Self::Feature,
-            EthtoolCmd::LinkModeGet => Self::LinkMode,
-            EthtoolCmd::RingGet => Self::Ring,
-            EthtoolCmd::CoalesceGet => Self::Coalesce,
+            EthtoolCmd::FeatureGet | EthtoolCmd::FeatureSet => Self::Feature,
+            EthtoolCmd::LinkModeGet | EthtoolCmd::LinkModeSet => Self::LinkMode,
+            EthtoolCmd::RingGet | EthtoolCmd::RingSet => Self::Ring,
+            EthtoolCmd::CoalesceGet | EthtoolCmd::CoalesceSet => Self::Coalesce,
             EthtoolCmd::TsInfoGet => Self::TsInfo,
-            EthtoolCmd::FecGet => Self::Fec,
+            EthtoolCmd::FecGet | EthtoolCmd::FecSet => Self::Fec,
             EthtoolCmd::ChannelGet | EthtoolCmd::ChannelSet => Self::Channel,
             EthtoolCmd::ModuleEepromGet => Self::ModuleEeprom,
             _ => Self::Other,
@@ -236,22 +238,24 @@ fn header_attr(cmd: EthtoolCmd, header: Vec<EthtoolHeaderAttr>) -> EthtoolAttr {
         EthtoolCmd::PauseGet | EthtoolCmd::PauseSet => {
             EthtoolAttr::Pause(EthtoolPauseAttr::Header(header))
         }
-        EthtoolCmd::FeatureGet => {
+        EthtoolCmd::FeatureGet | EthtoolCmd::FeatureSet => {
             EthtoolAttr::Feature(EthtoolFeatureAttr::Header(header))
         }
-        EthtoolCmd::LinkModeGet => {
+        EthtoolCmd::LinkModeGet | EthtoolCmd::LinkModeSet => {
             EthtoolAttr::LinkMode(EthtoolLinkModeAttr::Header(header))
         }
-        EthtoolCmd::RingGet => {
+        EthtoolCmd::RingGet | EthtoolCmd::RingSet => {
             EthtoolAttr::Ring(EthtoolRingAttr::Header(header))
         }
-        EthtoolCmd::CoalesceGet => {
+        EthtoolCmd::CoalesceGet | EthtoolCmd::CoalesceSet => {
             EthtoolAttr::Coalesce(EthtoolCoalesceAttr::Header(header))
         }
         EthtoolCmd::TsInfoGet => {
             EthtoolAttr::TsInfo(EthtoolTsInfoAttr::Header(header))
         }
-        EthtoolCmd::FecGet => EthtoolAttr::Fec(EthtoolFecAttr::Header(header)),
+        EthtoolCmd::FecGet | EthtoolCmd::FecSet => {
+            EthtoolAttr::Fec(EthtoolFecAttr::Header(header))
+        }
         EthtoolCmd::ChannelGet | EthtoolCmd::ChannelSet => {
             EthtoolAttr::Channel(EthtoolChannelAttr::Header(header))
         }
@@ -311,9 +315,19 @@ define_message_type!(
     FeatureGet
 );
 define_message_type!(
+    /// Build an `ETHTOOL_MSG_FEATURES_SET` request.
+    EthtoolFeatureSet,
+    FeatureSet
+);
+define_message_type!(
     /// Build an `ETHTOOL_MSG_LINKMODES_GET` request.
     EthtoolLinkModeGet,
     LinkModeGet
+);
+define_message_type!(
+    /// Build an `ETHTOOL_MSG_LINKMODES_SET` request.
+    EthtoolLinkModeSet,
+    LinkModeSet
 );
 define_message_type!(
     /// Build an `ETHTOOL_MSG_RINGS_GET` request.
@@ -321,9 +335,19 @@ define_message_type!(
     RingGet
 );
 define_message_type!(
+    /// Build an `ETHTOOL_MSG_RINGS_SET` request.
+    EthtoolRingSet,
+    RingSet
+);
+define_message_type!(
     /// Build an `ETHTOOL_MSG_COALESCE_GET` request.
     EthtoolCoalesceGet,
     CoalesceGet
+);
+define_message_type!(
+    /// Build an `ETHTOOL_MSG_COALESCE_SET` request.
+    EthtoolCoalesceSet,
+    CoalesceSet
 );
 define_message_type!(
     /// Build an `ETHTOOL_MSG_TSINFO_GET` request.
@@ -334,6 +358,11 @@ define_message_type!(
     /// Build an `ETHTOOL_MSG_FEC_GET` request.
     EthtoolFecGet,
     FecGet
+);
+define_message_type!(
+    /// Build an `ETHTOOL_MSG_FEC_SET` request.
+    EthtoolFecSet,
+    FecSet
 );
 define_message_type!(
     /// Build an `ETHTOOL_MSG_CHANNELS_GET` request.
@@ -401,6 +430,316 @@ impl EthtoolMessageBuilder<EthtoolChannelSet> {
         self.replace_attribute(EthtoolAttr::Channel(
             EthtoolChannelAttr::CombinedCount(count),
         ))
+    }
+}
+
+impl EthtoolMessageBuilder<EthtoolFeatureSet> {
+    /// Set the requested feature bitset (`ETHTOOL_A_FEATURES_WANTED`).
+    pub fn wanted(self, wanted: EthtoolBitset) -> Self {
+        self.replace_attribute(EthtoolAttr::Feature(
+            EthtoolFeatureAttr::Wanted(wanted),
+        ))
+    }
+}
+
+impl EthtoolMessageBuilder<EthtoolRingSet> {
+    /// Set the number of RX ring entries.
+    pub fn rx(self, count: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Ring(EthtoolRingAttr::Rx(count)))
+    }
+
+    /// Set the number of mini RX ring entries.
+    pub fn rx_mini(self, count: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Ring(EthtoolRingAttr::RxMini(
+            count,
+        )))
+    }
+
+    /// Set the number of jumbo RX ring entries.
+    pub fn rx_jumbo(self, count: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Ring(EthtoolRingAttr::RxJumbo(
+            count,
+        )))
+    }
+
+    /// Set the number of TX ring entries.
+    pub fn tx(self, count: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Ring(EthtoolRingAttr::Tx(count)))
+    }
+
+    /// Set the RX buffer length.
+    pub fn rx_buf_len(self, len: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Ring(EthtoolRingAttr::RxBufLen(
+            len,
+        )))
+    }
+
+    /// Set the TCP header/data split mode.
+    pub fn tcp_data_split(self, mode: EthtoolTcpDataSplit) -> Self {
+        self.replace_attribute(EthtoolAttr::Ring(
+            EthtoolRingAttr::TcpDataSplit(mode),
+        ))
+    }
+
+    /// Set the completion queue entry size.
+    pub fn cqe_size(self, size: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Ring(EthtoolRingAttr::CqeSize(
+            size,
+        )))
+    }
+
+    /// Enable or disable TX push.
+    pub fn tx_push(self, enabled: bool) -> Self {
+        self.replace_attribute(EthtoolAttr::Ring(EthtoolRingAttr::TxPush(
+            enabled,
+        )))
+    }
+}
+
+impl EthtoolMessageBuilder<EthtoolLinkModeSet> {
+    /// Set auto-negotiation.
+    pub fn autoneg(self, enabled: bool) -> Self {
+        self.replace_attribute(EthtoolAttr::LinkMode(
+            EthtoolLinkModeAttr::Autoneg(enabled),
+        ))
+    }
+
+    /// Set advertised link modes (`ETHTOOL_A_LINKMODES_OURS`).
+    pub fn ours(self, modes: EthtoolBitset) -> Self {
+        self.replace_attribute(EthtoolAttr::LinkMode(
+            EthtoolLinkModeAttr::Ours(modes),
+        ))
+    }
+
+    /// Set the link speed.
+    pub fn speed(self, speed: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::LinkMode(
+            EthtoolLinkModeAttr::Speed(speed),
+        ))
+    }
+
+    /// Set the link duplex mode.
+    pub fn duplex(self, duplex: EthtoolLinkModeDuplex) -> Self {
+        self.replace_attribute(EthtoolAttr::LinkMode(
+            EthtoolLinkModeAttr::Duplex(duplex),
+        ))
+    }
+
+    /// Set the controller/subordinate preference.
+    pub fn controller_subordinate_cfg(
+        self,
+        cfg: EthtoolLinkModeControllerSubordinateCfg,
+    ) -> Self {
+        self.replace_attribute(EthtoolAttr::LinkMode(
+            EthtoolLinkModeAttr::ControllerSubordinateCfg(cfg),
+        ))
+    }
+
+    /// Set the number of lanes.
+    pub fn lanes(self, lanes: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::LinkMode(
+            EthtoolLinkModeAttr::Lanes(lanes),
+        ))
+    }
+}
+
+impl EthtoolMessageBuilder<EthtoolCoalesceSet> {
+    pub fn rx_usecs(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::RxUsecs(value),
+        ))
+    }
+
+    pub fn rx_max_frames(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::RxMaxFrames(value),
+        ))
+    }
+
+    pub fn rx_usecs_irq(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::RxUsecsIrq(value),
+        ))
+    }
+
+    pub fn rx_max_frames_irq(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::RxMaxFramesIrq(value),
+        ))
+    }
+
+    pub fn tx_usecs(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::TxUsecs(value),
+        ))
+    }
+
+    pub fn tx_max_frames(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::TxMaxFrames(value),
+        ))
+    }
+
+    pub fn tx_usecs_irq(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::TxUsecsIrq(value),
+        ))
+    }
+
+    pub fn tx_max_frames_irq(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::TxMaxFramesIrq(value),
+        ))
+    }
+
+    pub fn stats_block_usecs(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::StatsBlockUsecs(value),
+        ))
+    }
+
+    pub fn use_adaptive_rx(self, enabled: bool) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::UseAdaptiveRx(enabled),
+        ))
+    }
+
+    pub fn use_adaptive_tx(self, enabled: bool) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::UseAdaptiveTx(enabled),
+        ))
+    }
+
+    pub fn pkt_rate_low(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::PktRateLow(value),
+        ))
+    }
+
+    pub fn rx_usecs_low(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::RxUsecsLow(value),
+        ))
+    }
+
+    pub fn rx_max_frames_low(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::RxMaxFramesLow(value),
+        ))
+    }
+
+    pub fn tx_usecs_low(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::TxUsecsLow(value),
+        ))
+    }
+
+    pub fn tx_max_frames_low(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::TxMaxFramesLow(value),
+        ))
+    }
+
+    pub fn pkt_rate_high(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::PktRateHigh(value),
+        ))
+    }
+
+    pub fn rx_usecs_high(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::RxUsecsHigh(value),
+        ))
+    }
+
+    pub fn rx_max_frames_high(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::RxMaxFramesHigh(value),
+        ))
+    }
+
+    pub fn tx_usecs_high(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::TxUsecsHigh(value),
+        ))
+    }
+
+    pub fn tx_max_frames_high(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::TxMaxFramesHigh(value),
+        ))
+    }
+
+    pub fn rate_sample_interval(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::RateSampleInterval(value),
+        ))
+    }
+
+    pub fn use_cqe_mode_tx(self, enabled: bool) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::UseCqeModeTx(enabled),
+        ))
+    }
+
+    pub fn use_cqe_mode_rx(self, enabled: bool) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::UseCqeModeRx(enabled),
+        ))
+    }
+
+    pub fn tx_aggr_max_bytes(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::TxAggrMaxBytes(value),
+        ))
+    }
+
+    pub fn tx_aggr_max_frames(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::TxAggrMaxFrames(value),
+        ))
+    }
+
+    pub fn tx_aggr_time_usecs(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::TxAggrTimeUsecs(value),
+        ))
+    }
+
+    pub fn rx_profile(self, profile: Vec<EthtoolCoalesceProfileAttr>) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::RxProfile(profile),
+        ))
+    }
+
+    pub fn tx_profile(self, profile: Vec<EthtoolCoalesceProfileAttr>) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::TxProfile(profile),
+        ))
+    }
+
+    pub fn rx_cqe_frames(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::RxCqeFrames(value),
+        ))
+    }
+
+    pub fn rx_cqe_nsecs(self, value: u32) -> Self {
+        self.replace_attribute(EthtoolAttr::Coalesce(
+            EthtoolCoalesceAttr::RxCqeNsecs(value),
+        ))
+    }
+}
+
+impl EthtoolMessageBuilder<EthtoolFecSet> {
+    /// Set the requested FEC modes bitset.
+    pub fn modes(self, modes: EthtoolBitset) -> Self {
+        self.replace_attribute(EthtoolAttr::Fec(EthtoolFecAttr::Modes(modes)))
+    }
+
+    /// Set FEC auto selection.
+    pub fn auto(self, enabled: bool) -> Self {
+        self.replace_attribute(EthtoolAttr::Fec(EthtoolFecAttr::Auto(enabled)))
     }
 }
 
@@ -702,6 +1041,130 @@ mod tests {
                 EthtoolHeaderAttr::DevName("eth0".to_string()),
                 EthtoolHeaderAttr::Flags(EthtoolHeaderFlags::Stats),
             ]))]
+        );
+    }
+
+    #[test]
+    fn set_builders_emit_set_commands() {
+        assert_eq!(
+            EthtoolFeatureSet::new_with_name("eth0").build().cmd,
+            EthtoolCmd::FeatureSet
+        );
+        assert_eq!(
+            EthtoolRingSet::new_with_name("eth0").build().cmd,
+            EthtoolCmd::RingSet
+        );
+        assert_eq!(
+            EthtoolCoalesceSet::new_with_name("eth0").build().cmd,
+            EthtoolCmd::CoalesceSet
+        );
+        assert_eq!(
+            EthtoolLinkModeSet::new_with_name("eth0").build().cmd,
+            EthtoolCmd::LinkModeSet
+        );
+        assert_eq!(
+            EthtoolFecSet::new_with_name("eth0").build().cmd,
+            EthtoolCmd::FecSet
+        );
+    }
+
+    #[test]
+    fn ring_set_attributes_are_part_of_the_message() {
+        let message = EthtoolRingSet::new_with_name("eth0")
+            .tx(512)
+            .rx(256)
+            .tx_push(true)
+            .tcp_data_split(EthtoolTcpDataSplit::Enabled)
+            .build();
+
+        assert_eq!(
+            message.attrs,
+            vec![
+                EthtoolAttr::Ring(EthtoolRingAttr::Header(vec![
+                    EthtoolHeaderAttr::DevName("eth0".to_string()),
+                ])),
+                EthtoolAttr::Ring(EthtoolRingAttr::Rx(256)),
+                EthtoolAttr::Ring(EthtoolRingAttr::Tx(512)),
+                EthtoolAttr::Ring(EthtoolRingAttr::TcpDataSplit(
+                    EthtoolTcpDataSplit::Enabled
+                )),
+                EthtoolAttr::Ring(EthtoolRingAttr::TxPush(true)),
+            ]
+        );
+    }
+
+    #[test]
+    fn fec_set_attributes_are_part_of_the_message() {
+        let modes = EthtoolBitset::new(
+            1,
+            crate::EthtoolBitsetValue::BitsNoMask(vec![
+                crate::EthtoolBit::named("RS", true),
+            ]),
+        );
+        let message = EthtoolFecSet::new_with_name("eth0")
+            .auto(false)
+            .modes(modes.clone())
+            .build();
+
+        assert_eq!(
+            message.attrs,
+            vec![
+                EthtoolAttr::Fec(EthtoolFecAttr::Header(vec![
+                    EthtoolHeaderAttr::DevName("eth0".to_string()),
+                ])),
+                EthtoolAttr::Fec(EthtoolFecAttr::Modes(modes)),
+                EthtoolAttr::Fec(EthtoolFecAttr::Auto(false)),
+            ]
+        );
+    }
+
+    #[test]
+    fn link_mode_set_attributes_are_part_of_the_message() {
+        let message = EthtoolLinkModeSet::new_with_name("eth0")
+            .lanes(4)
+            .duplex(EthtoolLinkModeDuplex::Full)
+            .speed(1000)
+            .autoneg(false)
+            .build();
+
+        assert_eq!(
+            message.attrs,
+            vec![
+                EthtoolAttr::LinkMode(EthtoolLinkModeAttr::Header(vec![
+                    EthtoolHeaderAttr::DevName("eth0".to_string()),
+                ])),
+                EthtoolAttr::LinkMode(EthtoolLinkModeAttr::Autoneg(false)),
+                EthtoolAttr::LinkMode(EthtoolLinkModeAttr::Speed(1000)),
+                EthtoolAttr::LinkMode(EthtoolLinkModeAttr::Duplex(
+                    EthtoolLinkModeDuplex::Full
+                )),
+                EthtoolAttr::LinkMode(EthtoolLinkModeAttr::Lanes(4)),
+            ]
+        );
+    }
+
+    #[test]
+    fn coalesce_set_attributes_are_part_of_the_message() {
+        let message = EthtoolCoalesceSet::new_with_name("eth0")
+            .rx_usecs(10)
+            .rx_max_frames(20)
+            .use_adaptive_rx(true)
+            .use_cqe_mode_tx(false)
+            .rx_cqe_nsecs(30)
+            .build();
+
+        assert_eq!(
+            message.attrs,
+            vec![
+                EthtoolAttr::Coalesce(EthtoolCoalesceAttr::Header(vec![
+                    EthtoolHeaderAttr::DevName("eth0".to_string()),
+                ])),
+                EthtoolAttr::Coalesce(EthtoolCoalesceAttr::RxUsecs(10)),
+                EthtoolAttr::Coalesce(EthtoolCoalesceAttr::RxMaxFrames(20)),
+                EthtoolAttr::Coalesce(EthtoolCoalesceAttr::UseAdaptiveRx(true)),
+                EthtoolAttr::Coalesce(EthtoolCoalesceAttr::UseCqeModeTx(false)),
+                EthtoolAttr::Coalesce(EthtoolCoalesceAttr::RxCqeNsecs(30)),
+            ]
         );
     }
 
