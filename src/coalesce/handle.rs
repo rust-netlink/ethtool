@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 
 use crate::{
-    EthtoolCoalesceGetRequest, EthtoolCoalesceSetRequest, EthtoolHandle,
-    EthtoolMessage,
+    EthtoolCoalesceGet, EthtoolCoalesceGetRequest, EthtoolCoalesceSetRequest,
+    EthtoolHandle, EthtoolMessage,
 };
 
 #[derive(Clone, Debug)]
@@ -18,6 +18,11 @@ impl EthtoolCoalesceHandle {
     /// eth1`)
     pub fn get(&self, message: EthtoolMessage) -> EthtoolCoalesceGetRequest {
         EthtoolCoalesceGetRequest::new(self.0.clone(), message)
+    }
+
+    /// Dump the ethtool coalescing settings of all interfaces.
+    pub fn dump(&self) -> EthtoolCoalesceGetRequest {
+        self.get(EthtoolCoalesceGet::new().build())
     }
 
     /// Set the ethtool coalescing settings of an interface (equivalent to

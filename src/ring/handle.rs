@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 
 use crate::{
-    EthtoolHandle, EthtoolMessage, EthtoolRingGetRequest, EthtoolRingSetRequest,
+    EthtoolHandle, EthtoolMessage, EthtoolRingGet, EthtoolRingGetRequest,
+    EthtoolRingSetRequest,
 };
 
 #[derive(Clone, Debug)]
@@ -16,6 +17,11 @@ impl EthtoolRingHandle {
     /// eth1`)
     pub fn get(&self, message: EthtoolMessage) -> EthtoolRingGetRequest {
         EthtoolRingGetRequest::new(self.0.clone(), message)
+    }
+
+    /// Dump the ethtool rings of all interfaces.
+    pub fn dump(&self) -> EthtoolRingGetRequest {
+        self.get(EthtoolRingGet::new().build())
     }
 
     /// Set the ethtool rings of an interface (equivalent to `ethtool -G

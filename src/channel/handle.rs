@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 
 use crate::{
-    EthtoolChannelGetRequest, EthtoolChannelSetRequest, EthtoolHandle,
-    EthtoolMessage,
+    EthtoolChannelGet, EthtoolChannelGetRequest, EthtoolChannelSetRequest,
+    EthtoolHandle, EthtoolMessage,
 };
 
 #[derive(Clone, Debug)]
@@ -17,6 +17,11 @@ impl EthtoolChannelHandle {
     /// eth1`)
     pub fn get(&self, message: EthtoolMessage) -> EthtoolChannelGetRequest {
         EthtoolChannelGetRequest::new(self.0.clone(), message)
+    }
+
+    /// Dump the ethtool channels of all interfaces.
+    pub fn dump(&self) -> EthtoolChannelGetRequest {
+        self.get(EthtoolChannelGet::new().build())
     }
 
     /// Set the ethtool channels of an interface (equivalent to `ethtool -L

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 
 use crate::{
-    EthtoolFecGetRequest, EthtoolFecSetRequest, EthtoolHandle, EthtoolMessage,
+    EthtoolFecGet, EthtoolFecGetRequest, EthtoolFecSetRequest, EthtoolHandle,
+    EthtoolMessage,
 };
 
 #[derive(Clone, Debug)]
@@ -15,6 +16,11 @@ impl EthtoolFecHandle {
     /// Retrieve the FEC configuration of an interface.
     pub fn get(&self, message: EthtoolMessage) -> EthtoolFecGetRequest {
         EthtoolFecGetRequest::new(self.0.clone(), message)
+    }
+
+    /// Dump the FEC configuration of all interfaces.
+    pub fn dump(&self) -> EthtoolFecGetRequest {
+        self.get(EthtoolFecGet::new().build())
     }
 
     /// Set the FEC configuration of an interface.
