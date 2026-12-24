@@ -17,7 +17,7 @@ use crate::{
     EthtoolFeatureSetRequest, EthtoolFecAttr, EthtoolFecGet,
     EthtoolFecGetRequest, EthtoolFecHandle, EthtoolFecMode, EthtoolFecSet,
     EthtoolFecSetRequest, EthtoolFecStatAttr, EthtoolHandle, EthtoolHeaderAttr,
-    EthtoolHeaderFlags, EthtoolLinkModeAttr,
+    EthtoolHeaderFlags, EthtoolInterfaceHeader, EthtoolLinkModeAttr,
     EthtoolLinkModeControllerSubordinateCfg,
     EthtoolLinkModeControllerSubordinateState, EthtoolLinkModeDuplex,
     EthtoolLinkModeGet, EthtoolLinkModeGetRequest, EthtoolLinkModeHandle,
@@ -156,6 +156,7 @@ fn public_request_and_builder_types_are_nameable() {
     let _ = type_name::<Option<EthtoolChannelHandle>>();
     let _ = type_name::<Option<EthtoolModuleEepromHandle>>();
     let _ = type_name::<Option<EthtoolPauseParsed>>();
+    let _ = type_name::<Option<EthtoolInterfaceHeader>>();
 }
 
 #[test]

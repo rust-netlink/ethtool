@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: MIT
 
 use crate::{
-    EthtoolAttr, EthtoolError, EthtoolHeaderAttr, EthtoolMacStatsSrc,
-    EthtoolMessage, EthtoolPauseAttr, EthtoolPauseSet, EthtoolPauseStatAttr,
+    header::InterfaceTarget, EthtoolAttr, EthtoolCmd, EthtoolError,
+    EthtoolInterfaceHeader, EthtoolMacStatsSrc, EthtoolMessage,
+    EthtoolPauseAttr, EthtoolPauseSet, EthtoolPauseStatAttr,
 };
-
-const ALTIFNAMSIZ: usize = 128;
 
 /// Pause configuration of one interface, as `ethtool -a` reports it.
 ///
@@ -18,11 +17,12 @@ const ALTIFNAMSIZ: usize = 128;
 /// [EthtoolPauseParsed::tx_pause_storm_events] and
 /// [EthtoolPauseParsed::stats_src]) are read-only, the kernel rejects them
 /// in a set request, therefore [EthtoolPauseParsed::build] ignores them.
+/// Unknown attributes are retained in [EthtoolPauseParsed::other_attrs]
+/// and are not emitted by `build()`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct EthtoolPauseParsed {
-    pub iface_name: Option<String>,
-    pub iface_index: Option<u32>,
+    pub header: EthtoolInterfaceHeader,
     pub autoneg: Option<bool>,
     pub rx: Option<bool>,
     pub tx: Option<bool>,
@@ -34,30 +34,26 @@ pub struct EthtoolPauseParsed {
     pub tx_pause_storm_events: Option<u64>,
     /// Source of the statistics.
     pub stats_src: Option<EthtoolMacStatsSrc>,
+    /// Unrecognized attributes retained losslessly.
+    pub other_attrs: Vec<EthtoolAttr>,
 }
 
-impl From<EthtoolMessage> for EthtoolPauseParsed {
-    fn from(msg: EthtoolMessage) -> Self {
+impl TryFrom<EthtoolMessage> for EthtoolPauseParsed {
+    type Error = EthtoolError;
+
+    fn try_from(msg: EthtoolMessage) -> Result<Self, Self::Error> {
+        if msg.cmd != EthtoolCmd::PauseGetReply {
+            return Err(EthtoolError::InvalidInput(format!(
+                "Expected PauseGetReply message, got {:?}",
+                msg.cmd
+            )));
+        }
         let mut parsed = Self::default();
         for attr in msg.attrs {
             match attr {
                 EthtoolAttr::Pause(pause_attr) => match pause_attr {
                     EthtoolPauseAttr::Header(headers) => {
-                        for header in headers {
-                            match header {
-                                EthtoolHeaderAttr::DevIndex(index) => {
-                                    parsed.iface_index = Some(index)
-                                }
-                                EthtoolHeaderAttr::DevName(name) => {
-                                    parsed.iface_name = Some(name)
-                                }
-                                other => {
-                                    log::debug!(
-                                        "Unsupported pause header {other:?}"
-                                    );
-                                }
-                            }
-                        }
+                        parsed.header.add_attrs(headers);
                     }
                     EthtoolPauseAttr::Autoneg(value) => {
                         parsed.autoneg = Some(value)
@@ -65,6 +61,7 @@ impl From<EthtoolMessage> for EthtoolPauseParsed {
                     EthtoolPauseAttr::Rx(value) => parsed.rx = Some(value),
                     EthtoolPauseAttr::Tx(value) => parsed.tx = Some(value),
                     EthtoolPauseAttr::Stats(stats) => {
+                        let mut other_stats = Vec::new();
                         for stat in stats {
                             match stat {
                                 EthtoolPauseStatAttr::RxFrames(value) => {
@@ -76,26 +73,24 @@ impl From<EthtoolMessage> for EthtoolPauseParsed {
                                 EthtoolPauseStatAttr::TxPauseStormEvents(
                                     value,
                                 ) => parsed.tx_pause_storm_events = Some(value),
-                                other => {
-                                    log::debug!(
-                                        "Unsupported pause stat attribute \
-                                         {other:?}"
-                                    );
-                                }
+                                other => other_stats.push(other),
                             }
+                        }
+                        if !other_stats.is_empty() {
+                            parsed.other_attrs.push(EthtoolAttr::Pause(
+                                EthtoolPauseAttr::Stats(other_stats),
+                            ));
                         }
                     }
                     EthtoolPauseAttr::StatsSrc(value) => {
                         parsed.stats_src = Some(value)
                     }
-                    other => {
-                        log::debug!("Unsupported EthtoolPauseAttr {other:?}");
-                    }
+                    other => parsed.other_attrs.push(EthtoolAttr::Pause(other)),
                 },
-                other => log::debug!("Unsupported EthtoolAttr {other:?}"),
+                other => parsed.other_attrs.push(other),
             }
         }
-        parsed
+        Ok(parsed)
     }
 }
 
@@ -107,36 +102,15 @@ impl EthtoolPauseParsed {
     /// and the statistics source are ignored.
     ///
     /// This fails with [EthtoolError::InvalidInput] when neither
-    /// [EthtoolPauseParsed::iface_name] nor
-    /// [EthtoolPauseParsed::iface_index] is set or when the interface name
-    /// is invalid.
+    /// [EthtoolInterfaceHeader::iface_name] nor
+    /// [EthtoolInterfaceHeader::iface_index] is set or when the interface
+    /// name is invalid.
     pub fn build(&self) -> Result<EthtoolMessage, EthtoolError> {
-        // The kernel resolves the interface from either the name or the
-        // index, sending both makes no sense. The name wins, like
-        // `ethtool -A` does.
-        let mut builder = if let Some(iface_name) = self.iface_name.as_ref() {
-            if iface_name.len() >= ALTIFNAMSIZ {
-                return Err(EthtoolError::InvalidInput(format!(
-                    "`iface_name` can not be longer than {} bytes, but \
-                     `{iface_name}` holds {} bytes",
-                    ALTIFNAMSIZ - 1,
-                    iface_name.len()
-                )));
+        let mut builder = match self.header.interface_target()? {
+            InterfaceTarget::Name(name) => EthtoolPauseSet::new_with_name(name),
+            InterfaceTarget::Index(index) => {
+                EthtoolPauseSet::new_with_index(index)
             }
-            if iface_name.contains('\0') {
-                return Err(EthtoolError::InvalidInput(
-                    "`iface_name` can not hold a NUL byte, the kernel would \
-                     use the name in front of it"
-                        .to_string(),
-                ));
-            }
-            EthtoolPauseSet::new_with_name(iface_name)
-        } else if let Some(iface_index) = self.iface_index {
-            EthtoolPauseSet::new_with_index(iface_index)
-        } else {
-            return Err(EthtoolError::InvalidInput(
-                "Neither `iface_name` nor `iface_index` is defined".to_string(),
-            ));
         };
         if let Some(autoneg) = self.autoneg {
             builder = builder.autoneg(autoneg);
@@ -155,7 +129,7 @@ impl EthtoolPauseParsed {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::EthtoolCmd;
+    use crate::EthtoolHeaderAttr;
     use netlink_packet_core::{Emitable, ParseableParametrized};
     use netlink_packet_generic::GenlHeader;
 
@@ -201,13 +175,16 @@ mod tests {
             )
         );
 
-        let parsed = EthtoolPauseParsed::from(msg);
+        let parsed = EthtoolPauseParsed::try_from(msg).unwrap();
 
         assert_eq!(
             parsed,
             EthtoolPauseParsed {
-                iface_name: Some("sim0".to_string()),
-                iface_index: Some(163),
+                header: EthtoolInterfaceHeader {
+                    iface_name: Some("sim0".to_string()),
+                    iface_index: Some(163),
+                    ..Default::default()
+                },
                 autoneg: Some(false),
                 rx: Some(true),
                 tx: Some(true),
@@ -255,13 +232,16 @@ mod tests {
             )
         );
 
-        let parsed = EthtoolPauseParsed::from(msg);
+        let parsed = EthtoolPauseParsed::try_from(msg).unwrap();
 
         assert_eq!(
             parsed,
             EthtoolPauseParsed {
-                iface_name: Some("sim0".to_string()),
-                iface_index: Some(163),
+                header: EthtoolInterfaceHeader {
+                    iface_name: Some("sim0".to_string()),
+                    iface_index: Some(163),
+                    ..Default::default()
+                },
                 autoneg: Some(false),
                 rx: Some(true),
                 tx: Some(true),
@@ -285,7 +265,9 @@ mod tests {
             0x05, 0x00, 0x04, 0x00, 0x01, 0x00, 0x00, 0x00,
         ];
 
-        let parsed = EthtoolPauseParsed::from(parse_and_round_trip(&raw_reply));
+        let parsed =
+            EthtoolPauseParsed::try_from(parse_and_round_trip(&raw_reply))
+                .unwrap();
 
         // Request of `ethtool -A sim0 autoneg off rx on tx on`, captured with
         // an nlmon device on Linux 7.3. The kernel resolves the interface
@@ -311,11 +293,49 @@ mod tests {
     }
 
     #[test]
+    fn parsing_rejects_wrong_command() {
+        let msg = EthtoolMessage::new(EthtoolCmd::FeatureGetReply, Vec::new());
+        assert!(matches!(
+            EthtoolPauseParsed::try_from(msg),
+            Err(EthtoolError::InvalidInput(_))
+        ));
+    }
+
+    #[test]
+    fn parsing_retains_unknown_attributes() {
+        let msg = EthtoolMessage::new(
+            EthtoolCmd::PauseGetReply,
+            vec![
+                EthtoolAttr::Pause(EthtoolPauseAttr::Header(vec![
+                    crate::EthtoolHeaderAttr::DevIndex(163),
+                    crate::EthtoolHeaderAttr::Other(
+                        netlink_packet_core::DefaultNla::new(
+                            3,
+                            vec![8, 0, 1, 0, 1, 0, 0, 0],
+                        ),
+                    ),
+                ])),
+                EthtoolAttr::Other(netlink_packet_core::DefaultNla::new(
+                    8,
+                    vec![1, 0, 0, 0],
+                )),
+            ],
+        );
+
+        let parsed = EthtoolPauseParsed::try_from(msg).unwrap();
+        assert_eq!(parsed.header.other_attrs.len(), 1);
+        assert_eq!(parsed.other_attrs.len(), 1);
+    }
+
+    #[test]
     fn build_uses_iface_name_when_both_are_defined() {
         // A parsed reply holds both, the kernel only needs one.
         let parsed = EthtoolPauseParsed {
-            iface_name: Some("eth1".to_string()),
-            iface_index: Some(3),
+            header: EthtoolInterfaceHeader {
+                iface_name: Some("eth1".to_string()),
+                iface_index: Some(3),
+                ..Default::default()
+            },
             ..Default::default()
         };
 
@@ -332,7 +352,10 @@ mod tests {
     #[test]
     fn build_accepts_iface_index_only() {
         let parsed = EthtoolPauseParsed {
-            iface_index: Some(3),
+            header: EthtoolInterfaceHeader {
+                iface_index: Some(3),
+                ..Default::default()
+            },
             ..Default::default()
         };
 
@@ -356,13 +379,19 @@ mod tests {
     #[test]
     fn iface_name_is_limited_to_altifnamsiz() {
         let longest = EthtoolPauseParsed {
-            iface_name: Some("a".repeat(ALTIFNAMSIZ - 1)),
+            header: EthtoolInterfaceHeader {
+                iface_name: Some("a".repeat(127)),
+                ..Default::default()
+            },
             ..Default::default()
         };
         assert!(longest.build().is_ok());
 
         let too_long = EthtoolPauseParsed {
-            iface_name: Some("a".repeat(ALTIFNAMSIZ)),
+            header: EthtoolInterfaceHeader {
+                iface_name: Some("a".repeat(128)),
+                ..Default::default()
+            },
             ..Default::default()
         };
         assert!(matches!(
@@ -372,7 +401,10 @@ mod tests {
 
         // The kernel would use the name in front of an embedded NUL.
         let with_nul = EthtoolPauseParsed {
-            iface_name: Some("eth0\0eth1".to_string()),
+            header: EthtoolInterfaceHeader {
+                iface_name: Some("eth0\0eth1".to_string()),
+                ..Default::default()
+            },
             ..Default::default()
         };
         assert!(matches!(
@@ -384,7 +416,10 @@ mod tests {
     #[test]
     fn build_ignores_read_only_fields() {
         let parsed = EthtoolPauseParsed {
-            iface_name: Some("eth1".to_string()),
+            header: EthtoolInterfaceHeader {
+                iface_name: Some("eth1".to_string()),
+                ..Default::default()
+            },
             autoneg: Some(true),
             rx_frames: Some(1),
             tx_frames: Some(2),

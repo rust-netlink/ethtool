@@ -28,7 +28,10 @@ async fn get_pause_netdevsim() {
 
     let config = get_pause(&iface_name).await;
 
-    assert_eq!(config.iface_name.as_deref(), Some(iface_name.as_str()));
+    assert_eq!(
+        config.header.iface_name.as_deref(),
+        Some(iface_name.as_str())
+    );
     assert!(config.autoneg.is_some());
 }
 
@@ -48,7 +51,7 @@ async fn dump_pause_netdevsim() {
     let config = configs
         .iter()
         .find(|config| {
-            config.iface_name.as_deref() == Some(iface_name.as_str())
+            config.header.iface_name.as_deref() == Some(iface_name.as_str())
         })
         .expect("the netdevsim interface is missing from the dump");
     assert!(config.autoneg.is_some());
@@ -62,7 +65,7 @@ async fn set_pause_netdevsim() {
     };
 
     let mut config = EthtoolPauseParsed::default();
-    config.iface_name = Some(iface_name.clone());
+    config.header.iface_name = Some(iface_name.clone());
     config.autoneg = Some(false);
     config.rx = Some(true);
     config.tx = Some(true);

@@ -23,7 +23,7 @@ impl EthtoolHandle {
 
         let mut configs = Vec::new();
         while let Some(config) = stream.next().await {
-            configs.push(EthtoolPauseParsed::from(config?));
+            configs.push(EthtoolPauseParsed::try_from(config?)?);
         }
 
         match configs.len() {
@@ -49,7 +49,7 @@ impl EthtoolHandle {
 
         let mut configs = Vec::new();
         while let Some(config) = stream.next().await {
-            configs.push(EthtoolPauseParsed::from(config?));
+            configs.push(EthtoolPauseParsed::try_from(config?)?);
         }
 
         Ok(configs)
@@ -59,8 +59,8 @@ impl EthtoolHandle {
     ///
     /// Only fields holding `Some` in `config` are sent, the kernel keeps the
     /// current value of the other pause properties. The interface is taken
-    /// from [EthtoolPauseParsed::iface_name] or, when it is not set, from
-    /// [EthtoolPauseParsed::iface_index].
+    /// from [EthtoolInterfaceHeader::iface_name] or, when it is not set,
+    /// from [EthtoolInterfaceHeader::iface_index].
     pub async fn apply_pause(
         &self,
         config: EthtoolPauseParsed,
@@ -81,6 +81,11 @@ impl EthtoolPauseHandle {
     /// eth1`)
     pub fn get(&self, message: EthtoolMessage) -> EthtoolPauseGetRequest {
         EthtoolPauseGetRequest::new(self.0.clone(), message)
+    }
+
+    /// Dump the pause configuration of all interfaces.
+    pub fn dump(&self) -> EthtoolPauseGetRequest {
+        self.get(EthtoolPauseGet::new().build())
     }
 
     /// Apply a pause configuration (equivalent to `ethtool -A eth1 ...`).
