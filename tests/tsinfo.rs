@@ -35,4 +35,17 @@ async fn query_tsinfo_lo() {
         }
         nla => panic!("unexpected first timestamping attribute {nla:?}"),
     }
+
+    let parsed = handle
+        .get_tsinfo("lo")
+        .await
+        .expect("failed to parse timestamping capabilities");
+    assert_eq!(parsed.header.iface_name.as_deref(), Some("lo"));
+    assert!(parsed.timestamping.is_some());
+
+    let dumped = handle
+        .dump_tsinfo()
+        .await
+        .expect("failed to dump timestamping capabilities");
+    assert!(!dumped.is_empty());
 }

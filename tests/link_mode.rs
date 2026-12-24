@@ -26,6 +26,12 @@ async fn query_link_modes_dump() {
 
     assert_eq!(ethtool_msg.cmd, EthtoolCmd::LinkModeGetReply);
     assert!(ethtool_msg.attrs.len() > 1);
+
+    let parsed = handle
+        .dump_link_mode()
+        .await
+        .expect("failed to parse link mode configurations");
+    assert!(!parsed.is_empty());
 }
 
 #[tokio::test]

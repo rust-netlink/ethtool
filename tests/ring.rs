@@ -10,7 +10,7 @@ mod common;
 
 use ethtool::{
     EthtoolAttr, EthtoolCmd, EthtoolHeaderAttr, EthtoolRingAttr,
-    EthtoolRingGet, EthtoolRingSet,
+    EthtoolRingGet, EthtoolRingParsed,
 };
 use futures_util::stream::StreamExt;
 
@@ -43,6 +43,17 @@ async fn query_rings_netdevsim() {
         }
         nla => panic!("unexpected first ring attribute {nla:?}"),
     }
+
+    let parsed = handle
+        .get_ring(&iface_name)
+        .await
+        .expect("failed to parse the ring configuration");
+    assert_eq!(
+        parsed.header.iface_name.as_deref(),
+        Some(iface_name.as_str())
+    );
+    assert!(parsed.rx.is_some());
+    assert!(parsed.rx_max.is_some());
 }
 
 #[tokio::test]
@@ -53,8 +64,10 @@ async fn set_ring_size_netdevsim() {
     };
 
     let handle = common::connect().await;
-    let message = EthtoolRingSet::new_with_name(&iface_name).rx(512).build();
-    if let Err(err) = handle.ring().set(message).execute().await {
+    let mut config = EthtoolRingParsed::default();
+    config.header.iface_name = Some(iface_name);
+    config.rx = Some(512);
+    if let Err(err) = handle.apply_ring(config).await {
         if common::is_skippable(&err) {
             eprintln!("skipped set_ring_size_netdevsim: {err}");
             return;

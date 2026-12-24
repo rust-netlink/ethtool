@@ -34,6 +34,20 @@ async fn query_features_lo() {
             EthtoolHeaderAttr::DevName("lo".into())
         ]))
     );
+
+    let parsed = handle
+        .get_feature("lo")
+        .await
+        .expect("failed to parse the feature configuration");
+    assert_eq!(parsed.header.iface_name.as_deref(), Some("lo"));
+    assert!(parsed.wanted.is_some());
+    assert!(parsed.active.is_some());
+
+    let dumped = handle
+        .dump_feature()
+        .await
+        .expect("failed to dump feature configurations");
+    assert!(!dumped.is_empty());
 }
 
 #[tokio::test]
@@ -64,5 +78,17 @@ async fn set_features_netdevsim() {
             eprintln!("skipped set_features_netdevsim: {err}");
         }
         Err(err) => panic!("failed to set the features: {err}"),
+    }
+
+    let config = handle
+        .get_feature(&iface_name)
+        .await
+        .expect("failed to request the feature configuration");
+    if let Err(err) = handle.apply_feature(config).await {
+        if common::is_skippable(&err) {
+            eprintln!("skipped set_features_netdevsim: {err}");
+            return;
+        }
+        panic!("failed to apply the parsed feature configuration: {err}");
     }
 }
