@@ -12,15 +12,29 @@ settings through the ethtool generic netlink protocol.
   requests. Builders with an interface target generate a single-interface
   request.
 - Query `execute()` methods return a fallible stream of
-  `EthtoolMessage` values. Set `execute()` methods return
-  `Result<(), EthtoolError>`.
+  `EthtoolMessage` values and remain the lossless low-level path. Set
+  `execute()` methods return `Result<(), EthtoolError>`.
 - Set requests with an optional kernel reply provide `execute_with_reply()`,
   which returns `Result<Option<EthtoolMessage>, EthtoolError>`. `execute()`
-  discards the optional reply.
-- Only pause provides parsed configuration helpers (`get_pause()`,
-  `dump_pause()`, and `apply_pause()`). Other subsystems use low-level
-  query and set requests; their query replies are `EthtoolMessage` values
-  whose attributes are exposed through `EthtoolAttr`.
+  discards the optional reply. All subsystem set commands have message
+  builders, request objects, and handle `set()` methods.
+- Query handles whose requests need no extra parameters provide `dump()`
+  for all-interface requests, for example
+  `handle.feature().dump().execute()`. Module EEPROM requests need explicit
+  read parameters, so build them with `EthtoolModuleEepromGet` and pass them
+  to `get()`.
+- Parsed `get_*()` and `dump_*()` helpers are available on `EthtoolHandle`
+  for pause, channel, feature, ring, coalesce, link mode, FEC, and
+  timestamping information; writable subsystems also provide `apply_*()`.
+  `EthtoolModuleEepromParsed` parses raw module EEPROM replies. Parsed
+  configuration types implement `TryFrom<EthtoolMessage>` and retain
+  unknown attributes losslessly in `other_attrs`.
+- Parsed `build()` methods on writable configuration types emit only
+  writable fields holding `Some`, so read-only and unknown attributes are
+  not sent back to the kernel. Timestamping information and module EEPROM
+  parsed types are read-only and do not provide `build()`.
+- `EthtoolInterfaceHeader` provides the shared interface name, index,
+  flags, and unknown header attributes for parsed types and raw replies.
 - Handles are cheap to clone and do not require `&mut self`.
 - Request execution validates that the message command matches the handle.
 - Packet types such as `EthtoolMessage`, `EthtoolAttr`, and
@@ -35,12 +49,13 @@ settings through the ethtool generic netlink protocol.
 - `EthtoolMessageBuilder::header_flags()` accepts `EthtoolHeaderFlags` to
   request verbose bitsets or other ethtool header flags. Without it, replies
   use the kernel's default representation.
-- `EthtoolPauseParsed` is `#[non_exhaustive]`. Build one with
+- Parsed configuration types are `#[non_exhaustive]`. Build one with
   `Default::default()` and assign the required properties.
-- A pause property holding `None` is not emitted by
-  `EthtoolPauseParsed::build()`, so the kernel keeps its current value.
-- Pause statistics are read-only and are ignored when building a set
-  request.
+- A property holding `None` is not emitted by `build()`, so the kernel keeps
+  its current value.
+- Read-only fields such as pause statistics, ring maximums, feature active
+  bitsets, link peer/state fields, and FEC active mode are ignored when
+  building a set request.
 
 The examples require `CAP_NET_ADMIN`. Build them as a normal user and run
 the binaries with `sudo`:
@@ -51,6 +66,25 @@ sudo ./target/debug/examples/get_pause_conf
 ```
 
 ## Query
+
+```rust,no_run
+use ethtool::new_connection;
+
+#[tokio::main]
+async fn main() -> Result<(), ethtool::EthtoolError> {
+    let (connection, handle, _) = new_connection().unwrap();
+    tokio::spawn(connection);
+
+    let config = handle.get_feature("lo").await?;
+    println!("{config:?}");
+
+    let configs = handle.dump_feature().await?;
+    println!("got {} feature replies", configs.len());
+    Ok(())
+}
+```
+
+Raw replies remain available through the subsystem handles:
 
 ```rust,no_run
 use ethtool::{new_connection, EthtoolFeatureGet};
@@ -84,3 +118,8 @@ async fn main() -> Result<(), ethtool::EthtoolError> {
 
 - [apply pause configuration](examples/apply_pause_conf.rs)
 - [set channel count](examples/set_channel_count.rs)
+- [set features](examples/set_feature.rs)
+- [set link modes](examples/set_link_mode.rs)
+- [set ring size](examples/set_ring_size.rs)
+- [set coalescing](examples/set_coalesce.rs)
+- [set FEC](examples/set_fec.rs)
