@@ -82,6 +82,26 @@ required-features = ["tokio_socket"]
 name = "set_channel_count"
 required-features = ["tokio_socket"]
 
+[[example]]
+name = "set_coalesce"
+required-features = ["tokio_socket"]
+
+[[example]]
+name = "set_fec"
+required-features = ["tokio_socket"]
+
+[[example]]
+name = "set_feature"
+required-features = ["tokio_socket"]
+
+[[example]]
+name = "set_link_mode"
+required-features = ["tokio_socket"]
+
+[[example]]
+name = "set_ring_size"
+required-features = ["tokio_socket"]
+
 [[test]]
 name = "channel"
 required-features = ["tokio_socket"]
