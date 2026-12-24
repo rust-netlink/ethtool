@@ -37,11 +37,15 @@ pub use error::EthtoolError;
 pub use feature::{
     EthtoolFeatureGetRequest, EthtoolFeatureHandle, EthtoolFeatureSetRequest,
 };
-pub use fec::{EthtoolFecGetRequest, EthtoolFecHandle, EthtoolFecSetRequest};
+pub use fec::{
+    EthtoolFecGetRequest, EthtoolFecHandle, EthtoolFecParsed,
+    EthtoolFecSetRequest,
+};
 pub use handle::EthtoolHandle;
 pub use header::EthtoolInterfaceHeader;
 pub use link_mode::{
-    EthtoolLinkModeGetRequest, EthtoolLinkModeHandle, EthtoolLinkModeSetRequest,
+    EthtoolLinkModeGetRequest, EthtoolLinkModeHandle, EthtoolLinkModeParsed,
+    EthtoolLinkModeSetRequest,
 };
 pub use netlink_packet_ethtool::{
     EthtoolAttr, EthtoolBit, EthtoolBitset, EthtoolBitsetValue,
