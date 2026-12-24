@@ -23,7 +23,8 @@ pub use builder::{
     EthtoolPauseSet, EthtoolRingGet, EthtoolRingSet, EthtoolTsInfoGet,
 };
 pub use channel::{
-    EthtoolChannelGetRequest, EthtoolChannelHandle, EthtoolChannelSetRequest,
+    EthtoolChannelGetRequest, EthtoolChannelHandle, EthtoolChannelParsed,
+    EthtoolChannelSetRequest,
 };
 pub use coalesce::{
     EthtoolCoalesceGetRequest, EthtoolCoalesceHandle, EthtoolCoalesceSetRequest,
@@ -59,7 +60,8 @@ pub use pause::{
     EthtoolPauseSetRequest,
 };
 pub use ring::{
-    EthtoolRingGetRequest, EthtoolRingHandle, EthtoolRingSetRequest,
+    EthtoolRingGetRequest, EthtoolRingHandle, EthtoolRingParsed,
+    EthtoolRingSetRequest,
 };
 pub use tsinfo::{EthtoolTsInfoGetRequest, EthtoolTsInfoHandle};
 

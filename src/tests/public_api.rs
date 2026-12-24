@@ -8,16 +8,17 @@ use crate::{
     genl, packet_core, packet_ethtool, packet_generic, proto, sys, EthtoolAttr,
     EthtoolBit, EthtoolBitset, EthtoolBitsetValue, EthtoolChannelAttr,
     EthtoolChannelGet, EthtoolChannelGetRequest, EthtoolChannelHandle,
-    EthtoolChannelSet, EthtoolChannelSetRequest, EthtoolCmd,
-    EthtoolCoalesceAttr, EthtoolCoalesceGet, EthtoolCoalesceGetRequest,
-    EthtoolCoalesceHandle, EthtoolCoalesceIrqModerationAttr,
-    EthtoolCoalesceProfileAttr, EthtoolCoalesceSet, EthtoolCoalesceSetRequest,
-    EthtoolError, EthtoolFeatureAttr, EthtoolFeatureGet,
-    EthtoolFeatureGetRequest, EthtoolFeatureHandle, EthtoolFeatureSet,
-    EthtoolFeatureSetRequest, EthtoolFecAttr, EthtoolFecGet,
-    EthtoolFecGetRequest, EthtoolFecHandle, EthtoolFecMode, EthtoolFecSet,
-    EthtoolFecSetRequest, EthtoolFecStatAttr, EthtoolHandle, EthtoolHeaderAttr,
-    EthtoolHeaderFlags, EthtoolInterfaceHeader, EthtoolLinkModeAttr,
+    EthtoolChannelParsed, EthtoolChannelSet, EthtoolChannelSetRequest,
+    EthtoolCmd, EthtoolCoalesceAttr, EthtoolCoalesceGet,
+    EthtoolCoalesceGetRequest, EthtoolCoalesceHandle,
+    EthtoolCoalesceIrqModerationAttr, EthtoolCoalesceProfileAttr,
+    EthtoolCoalesceSet, EthtoolCoalesceSetRequest, EthtoolError,
+    EthtoolFeatureAttr, EthtoolFeatureGet, EthtoolFeatureGetRequest,
+    EthtoolFeatureHandle, EthtoolFeatureSet, EthtoolFeatureSetRequest,
+    EthtoolFecAttr, EthtoolFecGet, EthtoolFecGetRequest, EthtoolFecHandle,
+    EthtoolFecMode, EthtoolFecSet, EthtoolFecSetRequest, EthtoolFecStatAttr,
+    EthtoolHandle, EthtoolHeaderAttr, EthtoolHeaderFlags,
+    EthtoolInterfaceHeader, EthtoolLinkModeAttr,
     EthtoolLinkModeControllerSubordinateCfg,
     EthtoolLinkModeControllerSubordinateState, EthtoolLinkModeDuplex,
     EthtoolLinkModeGet, EthtoolLinkModeGetRequest, EthtoolLinkModeHandle,
@@ -28,10 +29,10 @@ use crate::{
     EthtoolPauseGet, EthtoolPauseGetRequest, EthtoolPauseHandle,
     EthtoolPauseParsed, EthtoolPauseSet, EthtoolPauseSetRequest,
     EthtoolPauseStatAttr, EthtoolRingAttr, EthtoolRingGet,
-    EthtoolRingGetRequest, EthtoolRingHandle, EthtoolRingSet,
-    EthtoolRingSetRequest, EthtoolTcpDataSplit, EthtoolTsInfoAttr,
-    EthtoolTsInfoGet, EthtoolTsInfoGetRequest, EthtoolTsInfoHandle,
-    NetlinkMessageStream,
+    EthtoolRingGetRequest, EthtoolRingHandle, EthtoolRingParsed,
+    EthtoolRingSet, EthtoolRingSetRequest, EthtoolTcpDataSplit,
+    EthtoolTsInfoAttr, EthtoolTsInfoGet, EthtoolTsInfoGetRequest,
+    EthtoolTsInfoHandle, NetlinkMessageStream,
 };
 
 #[test]
@@ -157,6 +158,8 @@ fn public_request_and_builder_types_are_nameable() {
     let _ = type_name::<Option<EthtoolModuleEepromHandle>>();
     let _ = type_name::<Option<EthtoolPauseParsed>>();
     let _ = type_name::<Option<EthtoolInterfaceHeader>>();
+    let _ = type_name::<Option<EthtoolChannelParsed>>();
+    let _ = type_name::<Option<EthtoolRingParsed>>();
 }
 
 #[test]
