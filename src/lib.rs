@@ -33,7 +33,10 @@ pub use coalesce::{
 #[cfg(feature = "tokio_socket")]
 pub use connection::new_connection;
 pub use connection::{new_connection_with_socket, NetlinkMessageStream};
-pub use eeprom::{EthtoolModuleEepromGetRequest, EthtoolModuleEepromHandle};
+pub use eeprom::{
+    EthtoolModuleEepromGetRequest, EthtoolModuleEepromHandle,
+    EthtoolModuleEepromParsed,
+};
 pub use error::EthtoolError;
 pub use feature::{
     EthtoolFeatureGetRequest, EthtoolFeatureHandle, EthtoolFeatureParsed,
@@ -69,7 +72,9 @@ pub use ring::{
     EthtoolRingGetRequest, EthtoolRingHandle, EthtoolRingParsed,
     EthtoolRingSetRequest,
 };
-pub use tsinfo::{EthtoolTsInfoGetRequest, EthtoolTsInfoHandle};
+pub use tsinfo::{
+    EthtoolTsInfoGetRequest, EthtoolTsInfoHandle, EthtoolTsInfoParsed,
+};
 
 pub(crate) use handle::{ethtool_execute_get, ethtool_execute_set};
 

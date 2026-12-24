@@ -25,14 +25,15 @@ use crate::{
     EthtoolLinkModeParsed, EthtoolLinkModeRateMatching, EthtoolLinkModeSet,
     EthtoolLinkModeSetRequest, EthtoolMacStatsSrc, EthtoolMessage,
     EthtoolMessageBuilder, EthtoolModuleEepromAttr, EthtoolModuleEepromGet,
-    EthtoolModuleEepromGetRequest, EthtoolModuleEepromHandle, EthtoolPauseAttr,
-    EthtoolPauseGet, EthtoolPauseGetRequest, EthtoolPauseHandle,
-    EthtoolPauseParsed, EthtoolPauseSet, EthtoolPauseSetRequest,
-    EthtoolPauseStatAttr, EthtoolRingAttr, EthtoolRingGet,
-    EthtoolRingGetRequest, EthtoolRingHandle, EthtoolRingParsed,
-    EthtoolRingSet, EthtoolRingSetRequest, EthtoolTcpDataSplit,
-    EthtoolTsInfoAttr, EthtoolTsInfoGet, EthtoolTsInfoGetRequest,
-    EthtoolTsInfoHandle, NetlinkMessageStream,
+    EthtoolModuleEepromGetRequest, EthtoolModuleEepromHandle,
+    EthtoolModuleEepromParsed, EthtoolPauseAttr, EthtoolPauseGet,
+    EthtoolPauseGetRequest, EthtoolPauseHandle, EthtoolPauseParsed,
+    EthtoolPauseSet, EthtoolPauseSetRequest, EthtoolPauseStatAttr,
+    EthtoolRingAttr, EthtoolRingGet, EthtoolRingGetRequest, EthtoolRingHandle,
+    EthtoolRingParsed, EthtoolRingSet, EthtoolRingSetRequest,
+    EthtoolTcpDataSplit, EthtoolTsInfoAttr, EthtoolTsInfoGet,
+    EthtoolTsInfoGetRequest, EthtoolTsInfoHandle, EthtoolTsInfoParsed,
+    NetlinkMessageStream,
 };
 
 #[test]
@@ -164,6 +165,8 @@ fn public_request_and_builder_types_are_nameable() {
     let _ = type_name::<Option<EthtoolLinkModeParsed>>();
     let _ = type_name::<Option<EthtoolCoalesceParsed>>();
     let _ = type_name::<Option<EthtoolFeatureParsed>>();
+    let _ = type_name::<Option<EthtoolTsInfoParsed>>();
+    let _ = type_name::<Option<EthtoolModuleEepromParsed>>();
 }
 
 #[test]
