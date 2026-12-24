@@ -16,15 +16,15 @@ use crate::{
     EthtoolFeatureAttr, EthtoolFeatureGet, EthtoolFeatureGetRequest,
     EthtoolFeatureHandle, EthtoolFeatureSet, EthtoolFeatureSetRequest,
     EthtoolFecAttr, EthtoolFecGet, EthtoolFecGetRequest, EthtoolFecHandle,
-    EthtoolFecMode, EthtoolFecSet, EthtoolFecSetRequest, EthtoolFecStatAttr,
-    EthtoolHandle, EthtoolHeaderAttr, EthtoolHeaderFlags,
+    EthtoolFecMode, EthtoolFecParsed, EthtoolFecSet, EthtoolFecSetRequest,
+    EthtoolFecStatAttr, EthtoolHandle, EthtoolHeaderAttr, EthtoolHeaderFlags,
     EthtoolInterfaceHeader, EthtoolLinkModeAttr,
     EthtoolLinkModeControllerSubordinateCfg,
     EthtoolLinkModeControllerSubordinateState, EthtoolLinkModeDuplex,
     EthtoolLinkModeGet, EthtoolLinkModeGetRequest, EthtoolLinkModeHandle,
-    EthtoolLinkModeRateMatching, EthtoolLinkModeSet, EthtoolLinkModeSetRequest,
-    EthtoolMacStatsSrc, EthtoolMessage, EthtoolMessageBuilder,
-    EthtoolModuleEepromAttr, EthtoolModuleEepromGet,
+    EthtoolLinkModeParsed, EthtoolLinkModeRateMatching, EthtoolLinkModeSet,
+    EthtoolLinkModeSetRequest, EthtoolMacStatsSrc, EthtoolMessage,
+    EthtoolMessageBuilder, EthtoolModuleEepromAttr, EthtoolModuleEepromGet,
     EthtoolModuleEepromGetRequest, EthtoolModuleEepromHandle, EthtoolPauseAttr,
     EthtoolPauseGet, EthtoolPauseGetRequest, EthtoolPauseHandle,
     EthtoolPauseParsed, EthtoolPauseSet, EthtoolPauseSetRequest,
@@ -160,6 +160,8 @@ fn public_request_and_builder_types_are_nameable() {
     let _ = type_name::<Option<EthtoolInterfaceHeader>>();
     let _ = type_name::<Option<EthtoolChannelParsed>>();
     let _ = type_name::<Option<EthtoolRingParsed>>();
+    let _ = type_name::<Option<EthtoolFecParsed>>();
+    let _ = type_name::<Option<EthtoolLinkModeParsed>>();
 }
 
 #[test]
