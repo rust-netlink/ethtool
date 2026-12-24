@@ -9,6 +9,7 @@ mod error;
 mod feature;
 mod fec;
 mod handle;
+mod header;
 mod link_mode;
 mod pause;
 mod ring;
@@ -37,6 +38,7 @@ pub use feature::{
 };
 pub use fec::{EthtoolFecGetRequest, EthtoolFecHandle, EthtoolFecSetRequest};
 pub use handle::EthtoolHandle;
+pub use header::EthtoolInterfaceHeader;
 pub use link_mode::{
     EthtoolLinkModeGetRequest, EthtoolLinkModeHandle, EthtoolLinkModeSetRequest,
 };
