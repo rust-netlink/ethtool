@@ -1,4 +1,26 @@
 # Changelog
+## [Unreleased]
+### Breaking changes
+ - API break: `EthtoolPauseParsed` now embeds the shared
+   `EthtoolInterfaceHeader` in its `header` field and implements
+   `TryFrom<EthtoolMessage>` with command validation instead of `From`.
+ - API break: parsed types retain unknown attributes in `other_attrs`.
+
+### New features
+ - Add message builders, request objects, and handle `set()` methods for
+   features, rings, coalescing, link modes, and FEC, including optional
+   reply support for feature set requests.
+ - Add parsed configuration types for channels, features, rings,
+   coalescing, link modes, FEC, timestamping, and module EEPROM with
+   lossless unknown-attribute retention. Writable types provide
+   `build()` methods that emit only writable fields holding `Some`;
+   timestamping and module EEPROM parsed types are read-only.
+ - Add `EthtoolInterfaceHeader` for shared interface name, index, flags,
+   and unknown header attributes.
+ - Add `dump()` request conveniences on query handles whose requests need
+   no extra parameters, and high-level `get_*()`/`dump_*()` parsed helpers
+   plus `apply_*()` for writable subsystems on `EthtoolHandle`.
+
 ## [1.0.0-rc1] - 2026-12-23
 ### Breaking changes
  - API break: adopt `netlink-packet-core` 1.0.0, `genetlink` 1.0.0-rc3,
