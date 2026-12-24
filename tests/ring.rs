@@ -9,7 +9,8 @@
 mod common;
 
 use ethtool::{
-    EthtoolAttr, EthtoolCmd, EthtoolHeaderAttr, EthtoolRingAttr, EthtoolRingGet,
+    EthtoolAttr, EthtoolCmd, EthtoolHeaderAttr, EthtoolRingAttr,
+    EthtoolRingGet, EthtoolRingSet,
 };
 use futures_util::stream::StreamExt;
 
@@ -41,5 +42,23 @@ async fn query_rings_netdevsim() {
             );
         }
         nla => panic!("unexpected first ring attribute {nla:?}"),
+    }
+}
+
+#[tokio::test]
+async fn set_ring_size_netdevsim() {
+    let Some(iface_name) = common::netdevsim_iface() else {
+        eprintln!("skipped set_ring_size_netdevsim: netdevsim unavailable");
+        return;
+    };
+
+    let handle = common::connect().await;
+    let message = EthtoolRingSet::new_with_name(&iface_name).rx(512).build();
+    if let Err(err) = handle.ring().set(message).execute().await {
+        if common::is_skippable(&err) {
+            eprintln!("skipped set_ring_size_netdevsim: {err}");
+            return;
+        }
+        panic!("failed to set the ring size: {err}");
     }
 }

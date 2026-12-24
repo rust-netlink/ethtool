@@ -11,23 +11,27 @@ use crate::{
     EthtoolChannelSet, EthtoolChannelSetRequest, EthtoolCmd,
     EthtoolCoalesceAttr, EthtoolCoalesceGet, EthtoolCoalesceGetRequest,
     EthtoolCoalesceHandle, EthtoolCoalesceIrqModerationAttr,
-    EthtoolCoalesceProfileAttr, EthtoolError, EthtoolFeatureAttr,
-    EthtoolFeatureGet, EthtoolFeatureGetRequest, EthtoolFeatureHandle,
-    EthtoolFecAttr, EthtoolFecGet, EthtoolFecGetRequest, EthtoolFecHandle,
-    EthtoolFecMode, EthtoolFecStatAttr, EthtoolHandle, EthtoolHeaderAttr,
+    EthtoolCoalesceProfileAttr, EthtoolCoalesceSet, EthtoolCoalesceSetRequest,
+    EthtoolError, EthtoolFeatureAttr, EthtoolFeatureGet,
+    EthtoolFeatureGetRequest, EthtoolFeatureHandle, EthtoolFeatureSet,
+    EthtoolFeatureSetRequest, EthtoolFecAttr, EthtoolFecGet,
+    EthtoolFecGetRequest, EthtoolFecHandle, EthtoolFecMode, EthtoolFecSet,
+    EthtoolFecSetRequest, EthtoolFecStatAttr, EthtoolHandle, EthtoolHeaderAttr,
     EthtoolHeaderFlags, EthtoolLinkModeAttr,
     EthtoolLinkModeControllerSubordinateCfg,
     EthtoolLinkModeControllerSubordinateState, EthtoolLinkModeDuplex,
     EthtoolLinkModeGet, EthtoolLinkModeGetRequest, EthtoolLinkModeHandle,
-    EthtoolLinkModeRateMatching, EthtoolMacStatsSrc, EthtoolMessage,
-    EthtoolMessageBuilder, EthtoolModuleEepromAttr, EthtoolModuleEepromGet,
+    EthtoolLinkModeRateMatching, EthtoolLinkModeSet, EthtoolLinkModeSetRequest,
+    EthtoolMacStatsSrc, EthtoolMessage, EthtoolMessageBuilder,
+    EthtoolModuleEepromAttr, EthtoolModuleEepromGet,
     EthtoolModuleEepromGetRequest, EthtoolModuleEepromHandle, EthtoolPauseAttr,
     EthtoolPauseGet, EthtoolPauseGetRequest, EthtoolPauseHandle,
     EthtoolPauseParsed, EthtoolPauseSet, EthtoolPauseSetRequest,
     EthtoolPauseStatAttr, EthtoolRingAttr, EthtoolRingGet,
-    EthtoolRingGetRequest, EthtoolRingHandle, EthtoolTcpDataSplit,
-    EthtoolTsInfoAttr, EthtoolTsInfoGet, EthtoolTsInfoGetRequest,
-    EthtoolTsInfoHandle, NetlinkMessageStream,
+    EthtoolRingGetRequest, EthtoolRingHandle, EthtoolRingSet,
+    EthtoolRingSetRequest, EthtoolTcpDataSplit, EthtoolTsInfoAttr,
+    EthtoolTsInfoGet, EthtoolTsInfoGetRequest, EthtoolTsInfoHandle,
+    NetlinkMessageStream,
 };
 
 #[test]
@@ -109,11 +113,16 @@ fn public_request_and_builder_types_are_nameable() {
     let _ = type_name::<Option<EthtoolPauseGet>>();
     let _ = type_name::<Option<EthtoolPauseSet>>();
     let _ = type_name::<Option<EthtoolFeatureGet>>();
+    let _ = type_name::<Option<EthtoolFeatureSet>>();
     let _ = type_name::<Option<EthtoolLinkModeGet>>();
+    let _ = type_name::<Option<EthtoolLinkModeSet>>();
     let _ = type_name::<Option<EthtoolRingGet>>();
+    let _ = type_name::<Option<EthtoolRingSet>>();
     let _ = type_name::<Option<EthtoolCoalesceGet>>();
+    let _ = type_name::<Option<EthtoolCoalesceSet>>();
     let _ = type_name::<Option<EthtoolTsInfoGet>>();
     let _ = type_name::<Option<EthtoolFecGet>>();
+    let _ = type_name::<Option<EthtoolFecSet>>();
     let _ = type_name::<Option<EthtoolChannelGet>>();
     let _ = type_name::<Option<EthtoolChannelSet>>();
     let _ = type_name::<Option<EthtoolModuleEepromGet>>();
@@ -123,11 +132,16 @@ fn public_request_and_builder_types_are_nameable() {
     let _ = type_name::<Option<EthtoolPauseGetRequest>>();
     let _ = type_name::<Option<EthtoolPauseSetRequest>>();
     let _ = type_name::<Option<EthtoolFeatureGetRequest>>();
+    let _ = type_name::<Option<EthtoolFeatureSetRequest>>();
     let _ = type_name::<Option<EthtoolLinkModeGetRequest>>();
+    let _ = type_name::<Option<EthtoolLinkModeSetRequest>>();
     let _ = type_name::<Option<EthtoolRingGetRequest>>();
+    let _ = type_name::<Option<EthtoolRingSetRequest>>();
     let _ = type_name::<Option<EthtoolCoalesceGetRequest>>();
+    let _ = type_name::<Option<EthtoolCoalesceSetRequest>>();
     let _ = type_name::<Option<EthtoolTsInfoGetRequest>>();
     let _ = type_name::<Option<EthtoolFecGetRequest>>();
+    let _ = type_name::<Option<EthtoolFecSetRequest>>();
     let _ = type_name::<Option<EthtoolChannelGetRequest>>();
     let _ = type_name::<Option<EthtoolChannelSetRequest>>();
     let _ = type_name::<Option<EthtoolModuleEepromGetRequest>>();

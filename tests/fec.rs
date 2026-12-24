@@ -9,7 +9,8 @@
 mod common;
 
 use ethtool::{
-    EthtoolAttr, EthtoolCmd, EthtoolFecAttr, EthtoolFecGet, EthtoolHeaderAttr,
+    EthtoolAttr, EthtoolBit, EthtoolBitset, EthtoolBitsetValue, EthtoolCmd,
+    EthtoolFecAttr, EthtoolFecGet, EthtoolFecSet, EthtoolHeaderAttr,
 };
 use futures_util::stream::StreamExt;
 
@@ -41,5 +42,30 @@ async fn query_fec_netdevsim() {
             );
         }
         nla => panic!("unexpected first FEC attribute {nla:?}"),
+    }
+}
+
+#[tokio::test]
+async fn set_fec_netdevsim() {
+    let Some(iface_name) = common::netdevsim_iface() else {
+        eprintln!("skipped set_fec_netdevsim: netdevsim is not available");
+        return;
+    };
+
+    let modes = EthtoolBitset::new(
+        0,
+        EthtoolBitsetValue::BitsNoMask(vec![EthtoolBit::named("RS", true)]),
+    );
+    let handle = common::connect().await;
+    let message = EthtoolFecSet::new_with_name(&iface_name)
+        .modes(modes)
+        .auto(false)
+        .build();
+    if let Err(err) = handle.fec().set(message).execute().await {
+        if common::is_skippable(&err) {
+            eprintln!("skipped set_fec_netdevsim: {err}");
+            return;
+        }
+        panic!("failed to set FEC: {err}");
     }
 }

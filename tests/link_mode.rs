@@ -4,7 +4,7 @@
 
 mod common;
 
-use ethtool::{EthtoolCmd, EthtoolLinkModeGet};
+use ethtool::{EthtoolCmd, EthtoolLinkModeGet, EthtoolLinkModeSet};
 use futures_util::stream::StreamExt;
 
 #[tokio::test]
@@ -26,4 +26,26 @@ async fn query_link_modes_dump() {
 
     assert_eq!(ethtool_msg.cmd, EthtoolCmd::LinkModeGetReply);
     assert!(ethtool_msg.attrs.len() > 1);
+}
+
+#[tokio::test]
+async fn set_link_mode_netdevsim() {
+    let Some(iface_name) = common::netdevsim_iface() else {
+        eprintln!(
+            "skipped set_link_mode_netdevsim: netdevsim is not available"
+        );
+        return;
+    };
+
+    let handle = common::connect().await;
+    let message = EthtoolLinkModeSet::new_with_name(&iface_name)
+        .autoneg(false)
+        .build();
+    if let Err(err) = handle.link_mode().set(message).execute().await {
+        if common::is_skippable(&err) {
+            eprintln!("skipped set_link_mode_netdevsim: {err}");
+            return;
+        }
+        panic!("failed to set link mode: {err}");
+    }
 }
