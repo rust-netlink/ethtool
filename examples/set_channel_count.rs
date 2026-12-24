@@ -25,7 +25,7 @@ async fn set_channel_count(iface_name: &str) {
     tokio::spawn(connection);
 
     let message = EthtoolChannelSet::new_with_name(iface_name)
-        .rx_count(4)
+        .combined_count(1)
         .build();
     let result = handle.channel().set(message).execute().await;
 
