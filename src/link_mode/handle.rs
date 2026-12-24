@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 
 use crate::{
-    EthtoolHandle, EthtoolLinkModeGetRequest, EthtoolLinkModeSetRequest,
-    EthtoolMessage,
+    EthtoolHandle, EthtoolLinkModeGet, EthtoolLinkModeGetRequest,
+    EthtoolLinkModeSetRequest, EthtoolMessage,
 };
 
 #[derive(Clone, Debug)]
@@ -17,6 +17,11 @@ impl EthtoolLinkModeHandle {
     /// interface
     pub fn get(&self, message: EthtoolMessage) -> EthtoolLinkModeGetRequest {
         EthtoolLinkModeGetRequest::new(self.0.clone(), message)
+    }
+
+    /// Dump the ethtool link modes of all interfaces.
+    pub fn dump(&self) -> EthtoolLinkModeGetRequest {
+        self.get(EthtoolLinkModeGet::new().build())
     }
 
     /// Set the ethtool link modes of an interface
