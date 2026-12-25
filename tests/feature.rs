@@ -59,10 +59,10 @@ async fn set_features_netdevsim() {
 
     let wanted = EthtoolBitset::new(
         0,
-        EthtoolBitsetValue::Bits(vec![EthtoolBit::named(
-            "tx-checksum-ip-generic",
-            true,
-        )]),
+        EthtoolBitsetValue::Bits {
+            bits: vec![EthtoolBit::named("tx-checksum-ip-generic", true)],
+            no_mask: false,
+        },
     );
     let message = EthtoolFeatureSet::new_with_name(&iface_name)
         .wanted(wanted)

@@ -1,12 +1,17 @@
 # Changelog
 ## [Unreleased]
 ### Breaking changes
+ - API break: `EthtoolBitsetValue` is collapsed to
+   `Bits { bits, no_mask }` and `Compact { value, mask: Option<Vec<u32>> }`.
  - API break: `EthtoolPauseParsed` now embeds the shared
    `EthtoolInterfaceHeader` in its `header` field and implements
    `TryFrom<EthtoolMessage>` with command validation instead of `From`.
  - API break: parsed types retain unknown attributes in `other_attrs`.
 
 ### New features
+ - Add `EthtoolBitset::iter_bits()` to iterate resolved
+   `(index, name, value)` bits from verbose and compact bitsets, including
+   no-mask expansion and empty-name normalization.
  - Add message builders, request objects, and handle `set()` methods for
    features, rings, coalescing, link modes, and FEC, including optional
    reply support for feature set requests.

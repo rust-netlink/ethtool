@@ -132,11 +132,10 @@ mod tests {
         assert_eq!(parsed.active, Some(EthtoolFecMode::Rs));
         assert_eq!(
             parsed.modes.as_ref().unwrap().value,
-            EthtoolBitsetValue::BitsNoMask(vec![EthtoolBit::new(
-                50,
-                Some("RS".to_string()),
-                true,
-            )])
+            EthtoolBitsetValue::Bits {
+                bits: vec![EthtoolBit::new(50, Some("RS".to_string()), true,)],
+                no_mask: true
+            }
         );
     }
 
@@ -144,7 +143,10 @@ mod tests {
     fn build_emits_writable_fields_only() {
         let modes = EthtoolBitset::new(
             0,
-            EthtoolBitsetValue::BitsNoMask(vec![EthtoolBit::named("RS", true)]),
+            EthtoolBitsetValue::Bits {
+                bits: vec![EthtoolBit::named("RS", true)],
+                no_mask: true,
+            },
         );
         let parsed = EthtoolFecParsed {
             header: EthtoolInterfaceHeader {

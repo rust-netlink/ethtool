@@ -97,34 +97,7 @@ impl EthtoolFeatureParsed {
 }
 
 fn bitset_set_indices(bitset: &EthtoolBitset) -> BTreeSet<u32> {
-    let mut indices = BTreeSet::new();
-    match &bitset.value {
-        EthtoolBitsetValue::Bits(bits)
-        | EthtoolBitsetValue::BitsNoMask(bits) => {
-            for bit in bits {
-                if let Some(index) = bit.index {
-                    indices.insert(index);
-                }
-            }
-        }
-        EthtoolBitsetValue::Compact { value, .. }
-        | EthtoolBitsetValue::CompactNoMask(value) => {
-            add_word_indices(value, &mut indices);
-        }
-        _ => {}
-    }
-    indices
-}
-
-fn add_word_indices(words: &[u32], indices: &mut BTreeSet<u32>) {
-    for (word_index, word) in words.iter().enumerate() {
-        let mut word = *word;
-        while word != 0 {
-            let bit = word.trailing_zeros();
-            indices.insert(word_index as u32 * 32 + bit);
-            word &= word - 1;
-        }
-    }
+    bitset.iter_bits().map(|(index, _, _)| index).collect()
 }
 
 fn wanted_for_set(
@@ -132,7 +105,10 @@ fn wanted_for_set(
     no_change: Option<&EthtoolBitset>,
 ) -> EthtoolBitset {
     match &wanted.value {
-        EthtoolBitsetValue::BitsNoMask(bits) => {
+        EthtoolBitsetValue::Bits {
+            bits,
+            no_mask: true,
+        } => {
             let excluded =
                 no_change.map(bitset_set_indices).unwrap_or_default();
             let mut set_indices = BTreeSet::new();
@@ -156,10 +132,16 @@ fn wanted_for_set(
                 }
             }
             let mut result = wanted.clone();
-            result.value = EthtoolBitsetValue::Bits(masked_bits);
+            result.value = EthtoolBitsetValue::Bits {
+                bits: masked_bits,
+                no_mask: false,
+            };
             result
         }
-        EthtoolBitsetValue::CompactNoMask(words) => {
+        EthtoolBitsetValue::Compact {
+            value: words,
+            mask: None,
+        } => {
             let nwords = words.len().max((wanted.size as usize).div_ceil(32));
             let mut value = words.clone();
             value.resize(nwords, 0);
@@ -180,7 +162,10 @@ fn wanted_for_set(
                 }
             }
             let mut result = wanted.clone();
-            result.value = EthtoolBitsetValue::Compact { value, mask };
+            result.value = EthtoolBitsetValue::Compact {
+                value,
+                mask: Some(mask),
+            };
             result
         }
         _ => wanted.clone(),
@@ -235,17 +220,20 @@ mod tests {
 
         let wanted = EthtoolBitset::new(
             0,
-            EthtoolBitsetValue::Bits(vec![EthtoolBit::named(
-                "tx-checksum-ip-generic",
-                false,
-            )]),
+            EthtoolBitsetValue::Bits {
+                bits: vec![EthtoolBit::named("tx-checksum-ip-generic", false)],
+                no_mask: false,
+            },
         );
         let parsed = EthtoolFeatureParsed {
             header,
             wanted: Some(wanted.clone()),
             active: Some(EthtoolBitset::new(
                 0,
-                EthtoolBitsetValue::Bits(vec![]),
+                EthtoolBitsetValue::Bits {
+                    bits: vec![],
+                    no_mask: false,
+                },
             )),
             ..Default::default()
         };
@@ -275,11 +263,14 @@ mod tests {
             },
             wanted: Some(EthtoolBitset::new(
                 8,
-                EthtoolBitsetValue::BitsNoMask(vec![EthtoolBit::new(
-                    3,
-                    Some("rx-gro".to_string()),
-                    true,
-                )]),
+                EthtoolBitsetValue::Bits {
+                    bits: vec![EthtoolBit::new(
+                        3,
+                        Some("rx-gro".to_string()),
+                        true,
+                    )],
+                    no_mask: true,
+                },
             )),
             ..Default::default()
         };
@@ -296,11 +287,14 @@ mod tests {
             .unwrap();
         assert_eq!(
             wanted.value,
-            EthtoolBitsetValue::Bits(vec![EthtoolBit::new(
-                3,
-                Some("rx-gro".to_string()),
-                true,
-            )])
+            EthtoolBitsetValue::Bits {
+                bits: vec![EthtoolBit::new(
+                    3,
+                    Some("rx-gro".to_string()),
+                    true,
+                )],
+                no_mask: false
+            }
         );
     }
 
@@ -313,19 +307,25 @@ mod tests {
             },
             wanted: Some(EthtoolBitset::new(
                 4,
-                EthtoolBitsetValue::BitsNoMask(vec![EthtoolBit::new(
-                    1,
-                    Some("rx-gro".to_string()),
-                    true,
-                )]),
+                EthtoolBitsetValue::Bits {
+                    bits: vec![EthtoolBit::new(
+                        1,
+                        Some("rx-gro".to_string()),
+                        true,
+                    )],
+                    no_mask: true,
+                },
             )),
             no_change: Some(EthtoolBitset::new(
                 4,
-                EthtoolBitsetValue::BitsNoMask(vec![EthtoolBit::new(
-                    2,
-                    Some("vlan-challenged".to_string()),
-                    true,
-                )]),
+                EthtoolBitsetValue::Bits {
+                    bits: vec![EthtoolBit::new(
+                        2,
+                        Some("vlan-challenged".to_string()),
+                        true,
+                    )],
+                    no_mask: true,
+                },
             )),
             ..Default::default()
         };
@@ -340,7 +340,11 @@ mod tests {
                 _ => None,
             })
             .unwrap();
-        let EthtoolBitsetValue::Bits(bits) = &wanted.value else {
+        let EthtoolBitsetValue::Bits {
+            bits,
+            no_mask: false,
+        } = &wanted.value
+        else {
             panic!("expected masked bitset, got {:?}", wanted.value);
         };
         let by_index: Vec<_> =
@@ -360,11 +364,17 @@ mod tests {
             },
             wanted: Some(EthtoolBitset::new(
                 40,
-                EthtoolBitsetValue::CompactNoMask(vec![0x1, 0x1]),
+                EthtoolBitsetValue::Compact {
+                    value: vec![0x1, 0x1],
+                    mask: None,
+                },
             )),
             no_change: Some(EthtoolBitset::new(
                 40,
-                EthtoolBitsetValue::CompactNoMask(vec![0x4, 0x2]),
+                EthtoolBitsetValue::Compact {
+                    value: vec![0x4, 0x2],
+                    mask: None,
+                },
             )),
             ..Default::default()
         };
@@ -383,7 +393,7 @@ mod tests {
             wanted.value,
             EthtoolBitsetValue::Compact {
                 value: vec![0x1, 0x1],
-                mask: vec![0xfffffffb, 0xfd],
+                mask: Some(vec![0xfffffffb, 0xfd]),
             }
         );
     }

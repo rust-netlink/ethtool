@@ -159,7 +159,10 @@ mod tests {
         );
         assert_eq!(
             parsed.ours.unwrap().value,
-            EthtoolBitsetValue::Bits(vec![])
+            EthtoolBitsetValue::Bits {
+                bits: vec![],
+                no_mask: false
+            }
         );
     }
 
@@ -173,7 +176,13 @@ mod tests {
             autoneg: Some(false),
             speed: Some(1000),
             duplex: Some(EthtoolLinkModeDuplex::Full),
-            peer: Some(EthtoolBitset::new(0, EthtoolBitsetValue::Bits(vec![]))),
+            peer: Some(EthtoolBitset::new(
+                0,
+                EthtoolBitsetValue::Bits {
+                    bits: vec![],
+                    no_mask: false,
+                },
+            )),
             controller_subordinate_state: Some(
                 EthtoolLinkModeControllerSubordinateState::Controller,
             ),

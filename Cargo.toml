@@ -27,7 +27,7 @@ futures-util = "0.3.11"
 log = "0.4.26"
 genetlink = { default-features = false, version = "1.0.0-rc3" }
 netlink-packet-core = { version = "1.0.0" }
-netlink-packet-ethtool = "1.0.0-rc1"
+netlink-packet-ethtool = "1.0.0-rc2"
 netlink-packet-generic = "1.0.0-rc3"
 netlink-proto = { default-features = false, version = "1.0.0-rc4" }
 netlink-sys = { version = "1.0.0-rc3" }
