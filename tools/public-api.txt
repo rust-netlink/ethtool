@@ -70,6 +70,7 @@ impl core::fmt::Debug for ethtool::EthtoolChannelGetRequest
 pub fn ethtool::EthtoolChannelGetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct ethtool::EthtoolChannelHandle(_)
 impl ethtool::EthtoolChannelHandle
+pub fn ethtool::EthtoolChannelHandle::dump(&self) -> ethtool::EthtoolChannelGetRequest
 pub fn ethtool::EthtoolChannelHandle::get(&self, netlink_packet_ethtool::message::EthtoolMessage) -> ethtool::EthtoolChannelGetRequest
 pub fn ethtool::EthtoolChannelHandle::new(ethtool::EthtoolHandle) -> Self
 pub fn ethtool::EthtoolChannelHandle::set(&self, netlink_packet_ethtool::message::EthtoolMessage) -> ethtool::EthtoolChannelSetRequest
@@ -77,6 +78,32 @@ impl core::clone::Clone for ethtool::EthtoolChannelHandle
 pub fn ethtool::EthtoolChannelHandle::clone(&self) -> Self
 impl core::fmt::Debug for ethtool::EthtoolChannelHandle
 pub fn ethtool::EthtoolChannelHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+#[non_exhaustive] pub struct ethtool::EthtoolChannelParsed
+pub ethtool::EthtoolChannelParsed::combined_count: core::option::Option<u32>
+pub ethtool::EthtoolChannelParsed::combined_max: core::option::Option<u32>
+pub ethtool::EthtoolChannelParsed::header: ethtool::EthtoolInterfaceHeader
+pub ethtool::EthtoolChannelParsed::other_attrs: alloc::vec::Vec<netlink_packet_ethtool::message::EthtoolAttr>
+pub ethtool::EthtoolChannelParsed::other_count: core::option::Option<u32>
+pub ethtool::EthtoolChannelParsed::other_max: core::option::Option<u32>
+pub ethtool::EthtoolChannelParsed::rx_count: core::option::Option<u32>
+pub ethtool::EthtoolChannelParsed::rx_max: core::option::Option<u32>
+pub ethtool::EthtoolChannelParsed::tx_count: core::option::Option<u32>
+pub ethtool::EthtoolChannelParsed::tx_max: core::option::Option<u32>
+impl ethtool::EthtoolChannelParsed
+pub fn ethtool::EthtoolChannelParsed::build(&self) -> core::result::Result<netlink_packet_ethtool::message::EthtoolMessage, ethtool::EthtoolError>
+impl core::clone::Clone for ethtool::EthtoolChannelParsed
+pub fn ethtool::EthtoolChannelParsed::clone(&self) -> Self
+impl core::cmp::Eq for ethtool::EthtoolChannelParsed
+impl core::cmp::PartialEq for ethtool::EthtoolChannelParsed
+pub fn ethtool::EthtoolChannelParsed::eq(&self, &Self) -> bool
+impl core::convert::TryFrom<netlink_packet_ethtool::message::EthtoolMessage> for ethtool::EthtoolChannelParsed
+pub type ethtool::EthtoolChannelParsed::Error = ethtool::EthtoolError
+pub fn ethtool::EthtoolChannelParsed::try_from(netlink_packet_ethtool::message::EthtoolMessage) -> core::result::Result<Self, Self::Error>
+impl core::default::Default for ethtool::EthtoolChannelParsed
+pub fn ethtool::EthtoolChannelParsed::default() -> Self
+impl core::fmt::Debug for ethtool::EthtoolChannelParsed
+pub fn ethtool::EthtoolChannelParsed::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for ethtool::EthtoolChannelParsed
 #[non_exhaustive] pub struct ethtool::EthtoolChannelSet
 impl ethtool::EthtoolChannelSet
 pub fn ethtool::EthtoolChannelSet::new() -> ethtool::EthtoolMessageBuilder<Self>
@@ -121,12 +148,85 @@ impl core::fmt::Debug for ethtool::EthtoolCoalesceGetRequest
 pub fn ethtool::EthtoolCoalesceGetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct ethtool::EthtoolCoalesceHandle(_)
 impl ethtool::EthtoolCoalesceHandle
+pub fn ethtool::EthtoolCoalesceHandle::dump(&self) -> ethtool::EthtoolCoalesceGetRequest
 pub fn ethtool::EthtoolCoalesceHandle::get(&self, netlink_packet_ethtool::message::EthtoolMessage) -> ethtool::EthtoolCoalesceGetRequest
 pub fn ethtool::EthtoolCoalesceHandle::new(ethtool::EthtoolHandle) -> Self
+pub fn ethtool::EthtoolCoalesceHandle::set(&self, netlink_packet_ethtool::message::EthtoolMessage) -> ethtool::EthtoolCoalesceSetRequest
 impl core::clone::Clone for ethtool::EthtoolCoalesceHandle
 pub fn ethtool::EthtoolCoalesceHandle::clone(&self) -> Self
 impl core::fmt::Debug for ethtool::EthtoolCoalesceHandle
 pub fn ethtool::EthtoolCoalesceHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+#[non_exhaustive] pub struct ethtool::EthtoolCoalesceParsed
+pub ethtool::EthtoolCoalesceParsed::header: ethtool::EthtoolInterfaceHeader
+pub ethtool::EthtoolCoalesceParsed::other_attrs: alloc::vec::Vec<netlink_packet_ethtool::message::EthtoolAttr>
+pub ethtool::EthtoolCoalesceParsed::pkt_rate_high: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::pkt_rate_low: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::rate_sample_interval: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::rx_cqe_frames: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::rx_cqe_nsecs: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::rx_max_frames: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::rx_max_frames_high: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::rx_max_frames_irq: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::rx_max_frames_low: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::rx_profile: core::option::Option<alloc::vec::Vec<netlink_packet_ethtool::coalesce::EthtoolCoalesceProfileAttr>>
+pub ethtool::EthtoolCoalesceParsed::rx_usecs: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::rx_usecs_high: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::rx_usecs_irq: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::rx_usecs_low: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::stats_block_usecs: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::tx_aggr_max_bytes: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::tx_aggr_max_frames: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::tx_aggr_time_usecs: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::tx_max_frames: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::tx_max_frames_high: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::tx_max_frames_irq: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::tx_max_frames_low: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::tx_profile: core::option::Option<alloc::vec::Vec<netlink_packet_ethtool::coalesce::EthtoolCoalesceProfileAttr>>
+pub ethtool::EthtoolCoalesceParsed::tx_usecs: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::tx_usecs_high: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::tx_usecs_irq: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::tx_usecs_low: core::option::Option<u32>
+pub ethtool::EthtoolCoalesceParsed::use_adaptive_rx: core::option::Option<bool>
+pub ethtool::EthtoolCoalesceParsed::use_adaptive_tx: core::option::Option<bool>
+pub ethtool::EthtoolCoalesceParsed::use_cqe_mode_rx: core::option::Option<bool>
+pub ethtool::EthtoolCoalesceParsed::use_cqe_mode_tx: core::option::Option<bool>
+impl ethtool::EthtoolCoalesceParsed
+pub fn ethtool::EthtoolCoalesceParsed::build(&self) -> core::result::Result<netlink_packet_ethtool::message::EthtoolMessage, ethtool::EthtoolError>
+impl core::clone::Clone for ethtool::EthtoolCoalesceParsed
+pub fn ethtool::EthtoolCoalesceParsed::clone(&self) -> Self
+impl core::cmp::Eq for ethtool::EthtoolCoalesceParsed
+impl core::cmp::PartialEq for ethtool::EthtoolCoalesceParsed
+pub fn ethtool::EthtoolCoalesceParsed::eq(&self, &Self) -> bool
+impl core::convert::TryFrom<netlink_packet_ethtool::message::EthtoolMessage> for ethtool::EthtoolCoalesceParsed
+pub type ethtool::EthtoolCoalesceParsed::Error = ethtool::EthtoolError
+pub fn ethtool::EthtoolCoalesceParsed::try_from(netlink_packet_ethtool::message::EthtoolMessage) -> core::result::Result<Self, Self::Error>
+impl core::default::Default for ethtool::EthtoolCoalesceParsed
+pub fn ethtool::EthtoolCoalesceParsed::default() -> Self
+impl core::fmt::Debug for ethtool::EthtoolCoalesceParsed
+pub fn ethtool::EthtoolCoalesceParsed::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for ethtool::EthtoolCoalesceParsed
+#[non_exhaustive] pub struct ethtool::EthtoolCoalesceSet
+impl ethtool::EthtoolCoalesceSet
+pub fn ethtool::EthtoolCoalesceSet::new() -> ethtool::EthtoolMessageBuilder<Self>
+pub fn ethtool::EthtoolCoalesceSet::new_with_index(u32) -> ethtool::EthtoolMessageBuilder<Self>
+pub fn ethtool::EthtoolCoalesceSet::new_with_name(impl core::convert::Into<alloc::string::String>) -> ethtool::EthtoolMessageBuilder<Self>
+impl core::clone::Clone for ethtool::EthtoolCoalesceSet
+pub fn ethtool::EthtoolCoalesceSet::clone(&self) -> Self
+impl core::default::Default for ethtool::EthtoolCoalesceSet
+pub fn ethtool::EthtoolCoalesceSet::default() -> Self
+impl core::fmt::Debug for ethtool::EthtoolCoalesceSet
+pub fn ethtool::EthtoolCoalesceSet::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for ethtool::EthtoolCoalesceSet
+pub struct ethtool::EthtoolCoalesceSetRequest
+impl ethtool::EthtoolCoalesceSetRequest
+pub async fn ethtool::EthtoolCoalesceSetRequest::execute(self) -> core::result::Result<(), ethtool::EthtoolError>
+pub async fn ethtool::EthtoolCoalesceSetRequest::execute_with_reply(self) -> core::result::Result<core::option::Option<netlink_packet_ethtool::message::EthtoolMessage>, ethtool::EthtoolError>
+pub fn ethtool::EthtoolCoalesceSetRequest::message_mut(&mut self) -> &mut netlink_packet_ethtool::message::EthtoolMessage
+pub fn ethtool::EthtoolCoalesceSetRequest::set_flags(self, u16) -> Self
+impl core::clone::Clone for ethtool::EthtoolCoalesceSetRequest
+pub fn ethtool::EthtoolCoalesceSetRequest::clone(&self) -> Self
+impl core::fmt::Debug for ethtool::EthtoolCoalesceSetRequest
+pub fn ethtool::EthtoolCoalesceSetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct ethtool::EthtoolFeatureGet
 impl ethtool::EthtoolFeatureGet
 pub fn ethtool::EthtoolFeatureGet::new() -> ethtool::EthtoolMessageBuilder<Self>
@@ -149,12 +249,58 @@ impl core::fmt::Debug for ethtool::EthtoolFeatureGetRequest
 pub fn ethtool::EthtoolFeatureGetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct ethtool::EthtoolFeatureHandle(_)
 impl ethtool::EthtoolFeatureHandle
+pub fn ethtool::EthtoolFeatureHandle::dump(&self) -> ethtool::EthtoolFeatureGetRequest
 pub fn ethtool::EthtoolFeatureHandle::get(&self, netlink_packet_ethtool::message::EthtoolMessage) -> ethtool::EthtoolFeatureGetRequest
 pub fn ethtool::EthtoolFeatureHandle::new(ethtool::EthtoolHandle) -> Self
+pub fn ethtool::EthtoolFeatureHandle::set(&self, netlink_packet_ethtool::message::EthtoolMessage) -> ethtool::EthtoolFeatureSetRequest
 impl core::clone::Clone for ethtool::EthtoolFeatureHandle
 pub fn ethtool::EthtoolFeatureHandle::clone(&self) -> Self
 impl core::fmt::Debug for ethtool::EthtoolFeatureHandle
 pub fn ethtool::EthtoolFeatureHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+#[non_exhaustive] pub struct ethtool::EthtoolFeatureParsed
+pub ethtool::EthtoolFeatureParsed::active: core::option::Option<netlink_packet_ethtool::bitset::EthtoolBitset>
+pub ethtool::EthtoolFeatureParsed::header: ethtool::EthtoolInterfaceHeader
+pub ethtool::EthtoolFeatureParsed::hw: core::option::Option<netlink_packet_ethtool::bitset::EthtoolBitset>
+pub ethtool::EthtoolFeatureParsed::no_change: core::option::Option<netlink_packet_ethtool::bitset::EthtoolBitset>
+pub ethtool::EthtoolFeatureParsed::other_attrs: alloc::vec::Vec<netlink_packet_ethtool::message::EthtoolAttr>
+pub ethtool::EthtoolFeatureParsed::wanted: core::option::Option<netlink_packet_ethtool::bitset::EthtoolBitset>
+impl ethtool::EthtoolFeatureParsed
+pub fn ethtool::EthtoolFeatureParsed::build(&self) -> core::result::Result<netlink_packet_ethtool::message::EthtoolMessage, ethtool::EthtoolError>
+impl core::clone::Clone for ethtool::EthtoolFeatureParsed
+pub fn ethtool::EthtoolFeatureParsed::clone(&self) -> Self
+impl core::cmp::Eq for ethtool::EthtoolFeatureParsed
+impl core::cmp::PartialEq for ethtool::EthtoolFeatureParsed
+pub fn ethtool::EthtoolFeatureParsed::eq(&self, &Self) -> bool
+impl core::convert::TryFrom<netlink_packet_ethtool::message::EthtoolMessage> for ethtool::EthtoolFeatureParsed
+pub type ethtool::EthtoolFeatureParsed::Error = ethtool::EthtoolError
+pub fn ethtool::EthtoolFeatureParsed::try_from(netlink_packet_ethtool::message::EthtoolMessage) -> core::result::Result<Self, Self::Error>
+impl core::default::Default for ethtool::EthtoolFeatureParsed
+pub fn ethtool::EthtoolFeatureParsed::default() -> Self
+impl core::fmt::Debug for ethtool::EthtoolFeatureParsed
+pub fn ethtool::EthtoolFeatureParsed::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for ethtool::EthtoolFeatureParsed
+#[non_exhaustive] pub struct ethtool::EthtoolFeatureSet
+impl ethtool::EthtoolFeatureSet
+pub fn ethtool::EthtoolFeatureSet::new() -> ethtool::EthtoolMessageBuilder<Self>
+pub fn ethtool::EthtoolFeatureSet::new_with_index(u32) -> ethtool::EthtoolMessageBuilder<Self>
+pub fn ethtool::EthtoolFeatureSet::new_with_name(impl core::convert::Into<alloc::string::String>) -> ethtool::EthtoolMessageBuilder<Self>
+impl core::clone::Clone for ethtool::EthtoolFeatureSet
+pub fn ethtool::EthtoolFeatureSet::clone(&self) -> Self
+impl core::default::Default for ethtool::EthtoolFeatureSet
+pub fn ethtool::EthtoolFeatureSet::default() -> Self
+impl core::fmt::Debug for ethtool::EthtoolFeatureSet
+pub fn ethtool::EthtoolFeatureSet::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for ethtool::EthtoolFeatureSet
+pub struct ethtool::EthtoolFeatureSetRequest
+impl ethtool::EthtoolFeatureSetRequest
+pub async fn ethtool::EthtoolFeatureSetRequest::execute(self) -> core::result::Result<(), ethtool::EthtoolError>
+pub async fn ethtool::EthtoolFeatureSetRequest::execute_with_reply(self) -> core::result::Result<core::option::Option<netlink_packet_ethtool::message::EthtoolMessage>, ethtool::EthtoolError>
+pub fn ethtool::EthtoolFeatureSetRequest::message_mut(&mut self) -> &mut netlink_packet_ethtool::message::EthtoolMessage
+pub fn ethtool::EthtoolFeatureSetRequest::set_flags(self, u16) -> Self
+impl core::clone::Clone for ethtool::EthtoolFeatureSetRequest
+pub fn ethtool::EthtoolFeatureSetRequest::clone(&self) -> Self
+impl core::fmt::Debug for ethtool::EthtoolFeatureSetRequest
+pub fn ethtool::EthtoolFeatureSetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct ethtool::EthtoolFecGet
 impl ethtool::EthtoolFecGet
 pub fn ethtool::EthtoolFecGet::new() -> ethtool::EthtoolMessageBuilder<Self>
@@ -177,17 +323,89 @@ impl core::fmt::Debug for ethtool::EthtoolFecGetRequest
 pub fn ethtool::EthtoolFecGetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct ethtool::EthtoolFecHandle(_)
 impl ethtool::EthtoolFecHandle
+pub fn ethtool::EthtoolFecHandle::dump(&self) -> ethtool::EthtoolFecGetRequest
 pub fn ethtool::EthtoolFecHandle::get(&self, netlink_packet_ethtool::message::EthtoolMessage) -> ethtool::EthtoolFecGetRequest
 pub fn ethtool::EthtoolFecHandle::new(ethtool::EthtoolHandle) -> Self
+pub fn ethtool::EthtoolFecHandle::set(&self, netlink_packet_ethtool::message::EthtoolMessage) -> ethtool::EthtoolFecSetRequest
 impl core::clone::Clone for ethtool::EthtoolFecHandle
 pub fn ethtool::EthtoolFecHandle::clone(&self) -> Self
 impl core::fmt::Debug for ethtool::EthtoolFecHandle
 pub fn ethtool::EthtoolFecHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+#[non_exhaustive] pub struct ethtool::EthtoolFecParsed
+pub ethtool::EthtoolFecParsed::active: core::option::Option<netlink_packet_ethtool::fec::EthtoolFecMode>
+pub ethtool::EthtoolFecParsed::auto: core::option::Option<bool>
+pub ethtool::EthtoolFecParsed::corrected: core::option::Option<alloc::vec::Vec<u64>>
+pub ethtool::EthtoolFecParsed::corrected_bits: core::option::Option<alloc::vec::Vec<u64>>
+pub ethtool::EthtoolFecParsed::header: ethtool::EthtoolInterfaceHeader
+pub ethtool::EthtoolFecParsed::modes: core::option::Option<netlink_packet_ethtool::bitset::EthtoolBitset>
+pub ethtool::EthtoolFecParsed::other_attrs: alloc::vec::Vec<netlink_packet_ethtool::message::EthtoolAttr>
+pub ethtool::EthtoolFecParsed::uncorrected: core::option::Option<alloc::vec::Vec<u64>>
+impl ethtool::EthtoolFecParsed
+pub fn ethtool::EthtoolFecParsed::build(&self) -> core::result::Result<netlink_packet_ethtool::message::EthtoolMessage, ethtool::EthtoolError>
+impl core::clone::Clone for ethtool::EthtoolFecParsed
+pub fn ethtool::EthtoolFecParsed::clone(&self) -> Self
+impl core::cmp::Eq for ethtool::EthtoolFecParsed
+impl core::cmp::PartialEq for ethtool::EthtoolFecParsed
+pub fn ethtool::EthtoolFecParsed::eq(&self, &Self) -> bool
+impl core::convert::TryFrom<netlink_packet_ethtool::message::EthtoolMessage> for ethtool::EthtoolFecParsed
+pub type ethtool::EthtoolFecParsed::Error = ethtool::EthtoolError
+pub fn ethtool::EthtoolFecParsed::try_from(netlink_packet_ethtool::message::EthtoolMessage) -> core::result::Result<Self, Self::Error>
+impl core::default::Default for ethtool::EthtoolFecParsed
+pub fn ethtool::EthtoolFecParsed::default() -> Self
+impl core::fmt::Debug for ethtool::EthtoolFecParsed
+pub fn ethtool::EthtoolFecParsed::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for ethtool::EthtoolFecParsed
+#[non_exhaustive] pub struct ethtool::EthtoolFecSet
+impl ethtool::EthtoolFecSet
+pub fn ethtool::EthtoolFecSet::new() -> ethtool::EthtoolMessageBuilder<Self>
+pub fn ethtool::EthtoolFecSet::new_with_index(u32) -> ethtool::EthtoolMessageBuilder<Self>
+pub fn ethtool::EthtoolFecSet::new_with_name(impl core::convert::Into<alloc::string::String>) -> ethtool::EthtoolMessageBuilder<Self>
+impl core::clone::Clone for ethtool::EthtoolFecSet
+pub fn ethtool::EthtoolFecSet::clone(&self) -> Self
+impl core::default::Default for ethtool::EthtoolFecSet
+pub fn ethtool::EthtoolFecSet::default() -> Self
+impl core::fmt::Debug for ethtool::EthtoolFecSet
+pub fn ethtool::EthtoolFecSet::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for ethtool::EthtoolFecSet
+pub struct ethtool::EthtoolFecSetRequest
+impl ethtool::EthtoolFecSetRequest
+pub async fn ethtool::EthtoolFecSetRequest::execute(self) -> core::result::Result<(), ethtool::EthtoolError>
+pub async fn ethtool::EthtoolFecSetRequest::execute_with_reply(self) -> core::result::Result<core::option::Option<netlink_packet_ethtool::message::EthtoolMessage>, ethtool::EthtoolError>
+pub fn ethtool::EthtoolFecSetRequest::message_mut(&mut self) -> &mut netlink_packet_ethtool::message::EthtoolMessage
+pub fn ethtool::EthtoolFecSetRequest::set_flags(self, u16) -> Self
+impl core::clone::Clone for ethtool::EthtoolFecSetRequest
+pub fn ethtool::EthtoolFecSetRequest::clone(&self) -> Self
+impl core::fmt::Debug for ethtool::EthtoolFecSetRequest
+pub fn ethtool::EthtoolFecSetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct ethtool::EthtoolHandle
+impl ethtool::EthtoolHandle
+pub async fn ethtool::EthtoolHandle::apply_channel(&self, ethtool::EthtoolChannelParsed) -> core::result::Result<(), ethtool::EthtoolError>
+pub async fn ethtool::EthtoolHandle::dump_channel(&self) -> core::result::Result<alloc::vec::Vec<ethtool::EthtoolChannelParsed>, ethtool::EthtoolError>
+pub async fn ethtool::EthtoolHandle::get_channel(&self, &str) -> core::result::Result<ethtool::EthtoolChannelParsed, ethtool::EthtoolError>
+impl ethtool::EthtoolHandle
+pub async fn ethtool::EthtoolHandle::apply_coalesce(&self, ethtool::EthtoolCoalesceParsed) -> core::result::Result<(), ethtool::EthtoolError>
+pub async fn ethtool::EthtoolHandle::dump_coalesce(&self) -> core::result::Result<alloc::vec::Vec<ethtool::EthtoolCoalesceParsed>, ethtool::EthtoolError>
+pub async fn ethtool::EthtoolHandle::get_coalesce(&self, &str) -> core::result::Result<ethtool::EthtoolCoalesceParsed, ethtool::EthtoolError>
+impl ethtool::EthtoolHandle
+pub async fn ethtool::EthtoolHandle::apply_feature(&self, ethtool::EthtoolFeatureParsed) -> core::result::Result<(), ethtool::EthtoolError>
+pub async fn ethtool::EthtoolHandle::dump_feature(&self) -> core::result::Result<alloc::vec::Vec<ethtool::EthtoolFeatureParsed>, ethtool::EthtoolError>
+pub async fn ethtool::EthtoolHandle::get_feature(&self, &str) -> core::result::Result<ethtool::EthtoolFeatureParsed, ethtool::EthtoolError>
+impl ethtool::EthtoolHandle
+pub async fn ethtool::EthtoolHandle::apply_fec(&self, ethtool::EthtoolFecParsed) -> core::result::Result<(), ethtool::EthtoolError>
+pub async fn ethtool::EthtoolHandle::dump_fec(&self) -> core::result::Result<alloc::vec::Vec<ethtool::EthtoolFecParsed>, ethtool::EthtoolError>
+pub async fn ethtool::EthtoolHandle::get_fec(&self, &str) -> core::result::Result<ethtool::EthtoolFecParsed, ethtool::EthtoolError>
+impl ethtool::EthtoolHandle
+pub async fn ethtool::EthtoolHandle::apply_link_mode(&self, ethtool::EthtoolLinkModeParsed) -> core::result::Result<(), ethtool::EthtoolError>
+pub async fn ethtool::EthtoolHandle::dump_link_mode(&self) -> core::result::Result<alloc::vec::Vec<ethtool::EthtoolLinkModeParsed>, ethtool::EthtoolError>
+pub async fn ethtool::EthtoolHandle::get_link_mode(&self, &str) -> core::result::Result<ethtool::EthtoolLinkModeParsed, ethtool::EthtoolError>
 impl ethtool::EthtoolHandle
 pub async fn ethtool::EthtoolHandle::apply_pause(&self, ethtool::EthtoolPauseParsed) -> core::result::Result<(), ethtool::EthtoolError>
 pub async fn ethtool::EthtoolHandle::dump_pause(&self) -> core::result::Result<alloc::vec::Vec<ethtool::EthtoolPauseParsed>, ethtool::EthtoolError>
 pub async fn ethtool::EthtoolHandle::get_pause(&self, &str) -> core::result::Result<ethtool::EthtoolPauseParsed, ethtool::EthtoolError>
+impl ethtool::EthtoolHandle
+pub async fn ethtool::EthtoolHandle::apply_ring(&self, ethtool::EthtoolRingParsed) -> core::result::Result<(), ethtool::EthtoolError>
+pub async fn ethtool::EthtoolHandle::dump_ring(&self) -> core::result::Result<alloc::vec::Vec<ethtool::EthtoolRingParsed>, ethtool::EthtoolError>
+pub async fn ethtool::EthtoolHandle::get_ring(&self, &str) -> core::result::Result<ethtool::EthtoolRingParsed, ethtool::EthtoolError>
 impl ethtool::EthtoolHandle
 pub fn ethtool::EthtoolHandle::channel(&self) -> ethtool::EthtoolChannelHandle
 pub async fn ethtool::EthtoolHandle::clear_family_cache(&self)
@@ -201,6 +419,9 @@ pub fn ethtool::EthtoolHandle::pause(&self) -> ethtool::EthtoolPauseHandle
 pub async fn ethtool::EthtoolHandle::request(&self, netlink_packet_core::message::NetlinkMessage<netlink_packet_generic::message::GenlMessage<netlink_packet_ethtool::message::EthtoolMessage>>) -> core::result::Result<impl futures_core::stream::Stream<Item = core::result::Result<netlink_packet_core::message::NetlinkMessage<netlink_packet_generic::message::GenlMessage<netlink_packet_ethtool::message::EthtoolMessage>>, ethtool::EthtoolError>>, ethtool::EthtoolError>
 pub fn ethtool::EthtoolHandle::ring(&self) -> ethtool::EthtoolRingHandle
 pub fn ethtool::EthtoolHandle::tsinfo(&self) -> ethtool::EthtoolTsInfoHandle
+impl ethtool::EthtoolHandle
+pub async fn ethtool::EthtoolHandle::dump_tsinfo(&self) -> core::result::Result<alloc::vec::Vec<ethtool::EthtoolTsInfoParsed>, ethtool::EthtoolError>
+pub async fn ethtool::EthtoolHandle::get_tsinfo(&self, &str) -> core::result::Result<ethtool::EthtoolTsInfoParsed, ethtool::EthtoolError>
 impl core::clone::Clone for ethtool::EthtoolHandle
 pub fn ethtool::EthtoolHandle::clone(&self) -> Self
 impl core::convert::From<genetlink::handle::GenetlinkHandle> for ethtool::EthtoolHandle
@@ -209,6 +430,25 @@ impl core::convert::From<netlink_proto::handle::ConnectionHandle<genetlink::mess
 pub fn ethtool::EthtoolHandle::from(netlink_proto::handle::ConnectionHandle<genetlink::message::RawGenlMessage>) -> Self
 impl core::fmt::Debug for ethtool::EthtoolHandle
 pub fn ethtool::EthtoolHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+#[non_exhaustive] pub struct ethtool::EthtoolInterfaceHeader
+pub ethtool::EthtoolInterfaceHeader::flags: core::option::Option<netlink_packet_ethtool::header::EthtoolHeaderFlags>
+pub ethtool::EthtoolInterfaceHeader::iface_index: core::option::Option<u32>
+pub ethtool::EthtoolInterfaceHeader::iface_name: core::option::Option<alloc::string::String>
+pub ethtool::EthtoolInterfaceHeader::other_attrs: alloc::vec::Vec<netlink_packet_ethtool::header::EthtoolHeaderAttr>
+impl ethtool::EthtoolInterfaceHeader
+pub fn ethtool::EthtoolInterfaceHeader::from_attrs(impl core::iter::traits::collect::IntoIterator<Item = netlink_packet_ethtool::header::EthtoolHeaderAttr>) -> Self
+pub fn ethtool::EthtoolInterfaceHeader::from_message(&netlink_packet_ethtool::message::EthtoolMessage) -> core::option::Option<Self>
+pub fn ethtool::EthtoolInterfaceHeader::is_empty(&self) -> bool
+impl core::clone::Clone for ethtool::EthtoolInterfaceHeader
+pub fn ethtool::EthtoolInterfaceHeader::clone(&self) -> Self
+impl core::cmp::Eq for ethtool::EthtoolInterfaceHeader
+impl core::cmp::PartialEq for ethtool::EthtoolInterfaceHeader
+pub fn ethtool::EthtoolInterfaceHeader::eq(&self, &Self) -> bool
+impl core::default::Default for ethtool::EthtoolInterfaceHeader
+pub fn ethtool::EthtoolInterfaceHeader::default() -> Self
+impl core::fmt::Debug for ethtool::EthtoolInterfaceHeader
+pub fn ethtool::EthtoolInterfaceHeader::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for ethtool::EthtoolInterfaceHeader
 #[non_exhaustive] pub struct ethtool::EthtoolLinkModeGet
 impl ethtool::EthtoolLinkModeGet
 pub fn ethtool::EthtoolLinkModeGet::new() -> ethtool::EthtoolMessageBuilder<Self>
@@ -231,18 +471,113 @@ impl core::fmt::Debug for ethtool::EthtoolLinkModeGetRequest
 pub fn ethtool::EthtoolLinkModeGetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct ethtool::EthtoolLinkModeHandle(_)
 impl ethtool::EthtoolLinkModeHandle
+pub fn ethtool::EthtoolLinkModeHandle::dump(&self) -> ethtool::EthtoolLinkModeGetRequest
 pub fn ethtool::EthtoolLinkModeHandle::get(&self, netlink_packet_ethtool::message::EthtoolMessage) -> ethtool::EthtoolLinkModeGetRequest
 pub fn ethtool::EthtoolLinkModeHandle::new(ethtool::EthtoolHandle) -> Self
+pub fn ethtool::EthtoolLinkModeHandle::set(&self, netlink_packet_ethtool::message::EthtoolMessage) -> ethtool::EthtoolLinkModeSetRequest
 impl core::clone::Clone for ethtool::EthtoolLinkModeHandle
 pub fn ethtool::EthtoolLinkModeHandle::clone(&self) -> Self
 impl core::fmt::Debug for ethtool::EthtoolLinkModeHandle
 pub fn ethtool::EthtoolLinkModeHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+#[non_exhaustive] pub struct ethtool::EthtoolLinkModeParsed
+pub ethtool::EthtoolLinkModeParsed::autoneg: core::option::Option<bool>
+pub ethtool::EthtoolLinkModeParsed::controller_subordinate_cfg: core::option::Option<netlink_packet_ethtool::link_mode::EthtoolLinkModeControllerSubordinateCfg>
+pub ethtool::EthtoolLinkModeParsed::controller_subordinate_state: core::option::Option<netlink_packet_ethtool::link_mode::EthtoolLinkModeControllerSubordinateState>
+pub ethtool::EthtoolLinkModeParsed::duplex: core::option::Option<netlink_packet_ethtool::link_mode::EthtoolLinkModeDuplex>
+pub ethtool::EthtoolLinkModeParsed::header: ethtool::EthtoolInterfaceHeader
+pub ethtool::EthtoolLinkModeParsed::lanes: core::option::Option<u32>
+pub ethtool::EthtoolLinkModeParsed::other_attrs: alloc::vec::Vec<netlink_packet_ethtool::message::EthtoolAttr>
+pub ethtool::EthtoolLinkModeParsed::ours: core::option::Option<netlink_packet_ethtool::bitset::EthtoolBitset>
+pub ethtool::EthtoolLinkModeParsed::peer: core::option::Option<netlink_packet_ethtool::bitset::EthtoolBitset>
+pub ethtool::EthtoolLinkModeParsed::rate_matching: core::option::Option<netlink_packet_ethtool::link_mode::EthtoolLinkModeRateMatching>
+pub ethtool::EthtoolLinkModeParsed::speed: core::option::Option<u32>
+impl ethtool::EthtoolLinkModeParsed
+pub fn ethtool::EthtoolLinkModeParsed::build(&self) -> core::result::Result<netlink_packet_ethtool::message::EthtoolMessage, ethtool::EthtoolError>
+impl core::clone::Clone for ethtool::EthtoolLinkModeParsed
+pub fn ethtool::EthtoolLinkModeParsed::clone(&self) -> Self
+impl core::cmp::Eq for ethtool::EthtoolLinkModeParsed
+impl core::cmp::PartialEq for ethtool::EthtoolLinkModeParsed
+pub fn ethtool::EthtoolLinkModeParsed::eq(&self, &Self) -> bool
+impl core::convert::TryFrom<netlink_packet_ethtool::message::EthtoolMessage> for ethtool::EthtoolLinkModeParsed
+pub type ethtool::EthtoolLinkModeParsed::Error = ethtool::EthtoolError
+pub fn ethtool::EthtoolLinkModeParsed::try_from(netlink_packet_ethtool::message::EthtoolMessage) -> core::result::Result<Self, Self::Error>
+impl core::default::Default for ethtool::EthtoolLinkModeParsed
+pub fn ethtool::EthtoolLinkModeParsed::default() -> Self
+impl core::fmt::Debug for ethtool::EthtoolLinkModeParsed
+pub fn ethtool::EthtoolLinkModeParsed::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for ethtool::EthtoolLinkModeParsed
+#[non_exhaustive] pub struct ethtool::EthtoolLinkModeSet
+impl ethtool::EthtoolLinkModeSet
+pub fn ethtool::EthtoolLinkModeSet::new() -> ethtool::EthtoolMessageBuilder<Self>
+pub fn ethtool::EthtoolLinkModeSet::new_with_index(u32) -> ethtool::EthtoolMessageBuilder<Self>
+pub fn ethtool::EthtoolLinkModeSet::new_with_name(impl core::convert::Into<alloc::string::String>) -> ethtool::EthtoolMessageBuilder<Self>
+impl core::clone::Clone for ethtool::EthtoolLinkModeSet
+pub fn ethtool::EthtoolLinkModeSet::clone(&self) -> Self
+impl core::default::Default for ethtool::EthtoolLinkModeSet
+pub fn ethtool::EthtoolLinkModeSet::default() -> Self
+impl core::fmt::Debug for ethtool::EthtoolLinkModeSet
+pub fn ethtool::EthtoolLinkModeSet::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for ethtool::EthtoolLinkModeSet
+pub struct ethtool::EthtoolLinkModeSetRequest
+impl ethtool::EthtoolLinkModeSetRequest
+pub async fn ethtool::EthtoolLinkModeSetRequest::execute(self) -> core::result::Result<(), ethtool::EthtoolError>
+pub async fn ethtool::EthtoolLinkModeSetRequest::execute_with_reply(self) -> core::result::Result<core::option::Option<netlink_packet_ethtool::message::EthtoolMessage>, ethtool::EthtoolError>
+pub fn ethtool::EthtoolLinkModeSetRequest::message_mut(&mut self) -> &mut netlink_packet_ethtool::message::EthtoolMessage
+pub fn ethtool::EthtoolLinkModeSetRequest::set_flags(self, u16) -> Self
+impl core::clone::Clone for ethtool::EthtoolLinkModeSetRequest
+pub fn ethtool::EthtoolLinkModeSetRequest::clone(&self) -> Self
+impl core::fmt::Debug for ethtool::EthtoolLinkModeSetRequest
+pub fn ethtool::EthtoolLinkModeSetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct ethtool::EthtoolMessageBuilder<T>
 impl ethtool::EthtoolMessageBuilder<ethtool::EthtoolChannelSet>
 pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolChannelSet>::combined_count(self, u32) -> Self
 pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolChannelSet>::other_count(self, u32) -> Self
 pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolChannelSet>::rx_count(self, u32) -> Self
 pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolChannelSet>::tx_count(self, u32) -> Self
+impl ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::pkt_rate_high(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::pkt_rate_low(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::rate_sample_interval(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::rx_cqe_frames(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::rx_cqe_nsecs(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::rx_max_frames(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::rx_max_frames_high(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::rx_max_frames_irq(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::rx_max_frames_low(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::rx_profile(self, alloc::vec::Vec<netlink_packet_ethtool::coalesce::EthtoolCoalesceProfileAttr>) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::rx_usecs(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::rx_usecs_high(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::rx_usecs_irq(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::rx_usecs_low(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::stats_block_usecs(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::tx_aggr_max_bytes(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::tx_aggr_max_frames(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::tx_aggr_time_usecs(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::tx_max_frames(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::tx_max_frames_high(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::tx_max_frames_irq(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::tx_max_frames_low(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::tx_profile(self, alloc::vec::Vec<netlink_packet_ethtool::coalesce::EthtoolCoalesceProfileAttr>) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::tx_usecs(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::tx_usecs_high(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::tx_usecs_irq(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::tx_usecs_low(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::use_adaptive_rx(self, bool) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::use_adaptive_tx(self, bool) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::use_cqe_mode_rx(self, bool) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolCoalesceSet>::use_cqe_mode_tx(self, bool) -> Self
+impl ethtool::EthtoolMessageBuilder<ethtool::EthtoolFeatureSet>
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolFeatureSet>::wanted(self, netlink_packet_ethtool::bitset::EthtoolBitset) -> Self
+impl ethtool::EthtoolMessageBuilder<ethtool::EthtoolFecSet>
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolFecSet>::auto(self, bool) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolFecSet>::modes(self, netlink_packet_ethtool::bitset::EthtoolBitset) -> Self
+impl ethtool::EthtoolMessageBuilder<ethtool::EthtoolLinkModeSet>
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolLinkModeSet>::autoneg(self, bool) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolLinkModeSet>::controller_subordinate_cfg(self, netlink_packet_ethtool::link_mode::EthtoolLinkModeControllerSubordinateCfg) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolLinkModeSet>::duplex(self, netlink_packet_ethtool::link_mode::EthtoolLinkModeDuplex) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolLinkModeSet>::lanes(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolLinkModeSet>::ours(self, netlink_packet_ethtool::bitset::EthtoolBitset) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolLinkModeSet>::speed(self, u32) -> Self
 impl ethtool::EthtoolMessageBuilder<ethtool::EthtoolModuleEepromGet>
 pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolModuleEepromGet>::bank(self, u8) -> Self
 pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolModuleEepromGet>::i2c_address(self, u8) -> Self
@@ -253,6 +588,15 @@ impl ethtool::EthtoolMessageBuilder<ethtool::EthtoolPauseSet>
 pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolPauseSet>::autoneg(self, bool) -> Self
 pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolPauseSet>::rx(self, bool) -> Self
 pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolPauseSet>::tx(self, bool) -> Self
+impl ethtool::EthtoolMessageBuilder<ethtool::EthtoolRingSet>
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolRingSet>::cqe_size(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolRingSet>::rx(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolRingSet>::rx_buf_len(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolRingSet>::rx_jumbo(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolRingSet>::rx_mini(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolRingSet>::tcp_data_split(self, netlink_packet_ethtool::ring::EthtoolTcpDataSplit) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolRingSet>::tx(self, u32) -> Self
+pub fn ethtool::EthtoolMessageBuilder<ethtool::EthtoolRingSet>::tx_push(self, bool) -> Self
 impl<T> ethtool::EthtoolMessageBuilder<T>
 pub fn ethtool::EthtoolMessageBuilder<T>::append_attribute(self, netlink_packet_ethtool::message::EthtoolAttr) -> Self
 pub fn ethtool::EthtoolMessageBuilder<T>::build(self) -> netlink_packet_ethtool::message::EthtoolMessage
@@ -293,6 +637,28 @@ impl core::clone::Clone for ethtool::EthtoolModuleEepromHandle
 pub fn ethtool::EthtoolModuleEepromHandle::clone(&self) -> Self
 impl core::fmt::Debug for ethtool::EthtoolModuleEepromHandle
 pub fn ethtool::EthtoolModuleEepromHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+#[non_exhaustive] pub struct ethtool::EthtoolModuleEepromParsed
+pub ethtool::EthtoolModuleEepromParsed::bank: core::option::Option<u8>
+pub ethtool::EthtoolModuleEepromParsed::data: core::option::Option<alloc::vec::Vec<u8>>
+pub ethtool::EthtoolModuleEepromParsed::header: ethtool::EthtoolInterfaceHeader
+pub ethtool::EthtoolModuleEepromParsed::i2c_address: core::option::Option<u8>
+pub ethtool::EthtoolModuleEepromParsed::length: core::option::Option<u32>
+pub ethtool::EthtoolModuleEepromParsed::offset: core::option::Option<u32>
+pub ethtool::EthtoolModuleEepromParsed::other_attrs: alloc::vec::Vec<netlink_packet_ethtool::message::EthtoolAttr>
+pub ethtool::EthtoolModuleEepromParsed::page: core::option::Option<u8>
+impl core::clone::Clone for ethtool::EthtoolModuleEepromParsed
+pub fn ethtool::EthtoolModuleEepromParsed::clone(&self) -> Self
+impl core::cmp::Eq for ethtool::EthtoolModuleEepromParsed
+impl core::cmp::PartialEq for ethtool::EthtoolModuleEepromParsed
+pub fn ethtool::EthtoolModuleEepromParsed::eq(&self, &Self) -> bool
+impl core::convert::TryFrom<netlink_packet_ethtool::message::EthtoolMessage> for ethtool::EthtoolModuleEepromParsed
+pub type ethtool::EthtoolModuleEepromParsed::Error = ethtool::EthtoolError
+pub fn ethtool::EthtoolModuleEepromParsed::try_from(netlink_packet_ethtool::message::EthtoolMessage) -> core::result::Result<Self, Self::Error>
+impl core::default::Default for ethtool::EthtoolModuleEepromParsed
+pub fn ethtool::EthtoolModuleEepromParsed::default() -> Self
+impl core::fmt::Debug for ethtool::EthtoolModuleEepromParsed
+pub fn ethtool::EthtoolModuleEepromParsed::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for ethtool::EthtoolModuleEepromParsed
 #[non_exhaustive] pub struct ethtool::EthtoolPauseGet
 impl ethtool::EthtoolPauseGet
 pub fn ethtool::EthtoolPauseGet::new() -> ethtool::EthtoolMessageBuilder<Self>
@@ -315,6 +681,7 @@ impl core::fmt::Debug for ethtool::EthtoolPauseGetRequest
 pub fn ethtool::EthtoolPauseGetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct ethtool::EthtoolPauseHandle(_)
 impl ethtool::EthtoolPauseHandle
+pub fn ethtool::EthtoolPauseHandle::dump(&self) -> ethtool::EthtoolPauseGetRequest
 pub fn ethtool::EthtoolPauseHandle::get(&self, netlink_packet_ethtool::message::EthtoolMessage) -> ethtool::EthtoolPauseGetRequest
 pub fn ethtool::EthtoolPauseHandle::new(ethtool::EthtoolHandle) -> Self
 pub fn ethtool::EthtoolPauseHandle::set(&self, netlink_packet_ethtool::message::EthtoolMessage) -> ethtool::EthtoolPauseSetRequest
@@ -324,8 +691,8 @@ impl core::fmt::Debug for ethtool::EthtoolPauseHandle
 pub fn ethtool::EthtoolPauseHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct ethtool::EthtoolPauseParsed
 pub ethtool::EthtoolPauseParsed::autoneg: core::option::Option<bool>
-pub ethtool::EthtoolPauseParsed::iface_index: core::option::Option<u32>
-pub ethtool::EthtoolPauseParsed::iface_name: core::option::Option<alloc::string::String>
+pub ethtool::EthtoolPauseParsed::header: ethtool::EthtoolInterfaceHeader
+pub ethtool::EthtoolPauseParsed::other_attrs: alloc::vec::Vec<netlink_packet_ethtool::message::EthtoolAttr>
 pub ethtool::EthtoolPauseParsed::rx: core::option::Option<bool>
 pub ethtool::EthtoolPauseParsed::rx_frames: core::option::Option<u64>
 pub ethtool::EthtoolPauseParsed::stats_src: core::option::Option<netlink_packet_ethtool::pause::EthtoolMacStatsSrc>
@@ -339,8 +706,9 @@ pub fn ethtool::EthtoolPauseParsed::clone(&self) -> Self
 impl core::cmp::Eq for ethtool::EthtoolPauseParsed
 impl core::cmp::PartialEq for ethtool::EthtoolPauseParsed
 pub fn ethtool::EthtoolPauseParsed::eq(&self, &Self) -> bool
-impl core::convert::From<netlink_packet_ethtool::message::EthtoolMessage> for ethtool::EthtoolPauseParsed
-pub fn ethtool::EthtoolPauseParsed::from(netlink_packet_ethtool::message::EthtoolMessage) -> Self
+impl core::convert::TryFrom<netlink_packet_ethtool::message::EthtoolMessage> for ethtool::EthtoolPauseParsed
+pub type ethtool::EthtoolPauseParsed::Error = ethtool::EthtoolError
+pub fn ethtool::EthtoolPauseParsed::try_from(netlink_packet_ethtool::message::EthtoolMessage) -> core::result::Result<Self, Self::Error>
 impl core::default::Default for ethtool::EthtoolPauseParsed
 pub fn ethtool::EthtoolPauseParsed::default() -> Self
 impl core::fmt::Debug for ethtool::EthtoolPauseParsed
@@ -390,12 +758,66 @@ impl core::fmt::Debug for ethtool::EthtoolRingGetRequest
 pub fn ethtool::EthtoolRingGetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct ethtool::EthtoolRingHandle(_)
 impl ethtool::EthtoolRingHandle
+pub fn ethtool::EthtoolRingHandle::dump(&self) -> ethtool::EthtoolRingGetRequest
 pub fn ethtool::EthtoolRingHandle::get(&self, netlink_packet_ethtool::message::EthtoolMessage) -> ethtool::EthtoolRingGetRequest
 pub fn ethtool::EthtoolRingHandle::new(ethtool::EthtoolHandle) -> Self
+pub fn ethtool::EthtoolRingHandle::set(&self, netlink_packet_ethtool::message::EthtoolMessage) -> ethtool::EthtoolRingSetRequest
 impl core::clone::Clone for ethtool::EthtoolRingHandle
 pub fn ethtool::EthtoolRingHandle::clone(&self) -> Self
 impl core::fmt::Debug for ethtool::EthtoolRingHandle
 pub fn ethtool::EthtoolRingHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+#[non_exhaustive] pub struct ethtool::EthtoolRingParsed
+pub ethtool::EthtoolRingParsed::cqe_size: core::option::Option<u32>
+pub ethtool::EthtoolRingParsed::header: ethtool::EthtoolInterfaceHeader
+pub ethtool::EthtoolRingParsed::other_attrs: alloc::vec::Vec<netlink_packet_ethtool::message::EthtoolAttr>
+pub ethtool::EthtoolRingParsed::rx: core::option::Option<u32>
+pub ethtool::EthtoolRingParsed::rx_buf_len: core::option::Option<u32>
+pub ethtool::EthtoolRingParsed::rx_jumbo: core::option::Option<u32>
+pub ethtool::EthtoolRingParsed::rx_jumbo_max: core::option::Option<u32>
+pub ethtool::EthtoolRingParsed::rx_max: core::option::Option<u32>
+pub ethtool::EthtoolRingParsed::rx_mini: core::option::Option<u32>
+pub ethtool::EthtoolRingParsed::rx_mini_max: core::option::Option<u32>
+pub ethtool::EthtoolRingParsed::tcp_data_split: core::option::Option<netlink_packet_ethtool::ring::EthtoolTcpDataSplit>
+pub ethtool::EthtoolRingParsed::tx: core::option::Option<u32>
+pub ethtool::EthtoolRingParsed::tx_max: core::option::Option<u32>
+pub ethtool::EthtoolRingParsed::tx_push: core::option::Option<bool>
+impl ethtool::EthtoolRingParsed
+pub fn ethtool::EthtoolRingParsed::build(&self) -> core::result::Result<netlink_packet_ethtool::message::EthtoolMessage, ethtool::EthtoolError>
+impl core::clone::Clone for ethtool::EthtoolRingParsed
+pub fn ethtool::EthtoolRingParsed::clone(&self) -> Self
+impl core::cmp::Eq for ethtool::EthtoolRingParsed
+impl core::cmp::PartialEq for ethtool::EthtoolRingParsed
+pub fn ethtool::EthtoolRingParsed::eq(&self, &Self) -> bool
+impl core::convert::TryFrom<netlink_packet_ethtool::message::EthtoolMessage> for ethtool::EthtoolRingParsed
+pub type ethtool::EthtoolRingParsed::Error = ethtool::EthtoolError
+pub fn ethtool::EthtoolRingParsed::try_from(netlink_packet_ethtool::message::EthtoolMessage) -> core::result::Result<Self, Self::Error>
+impl core::default::Default for ethtool::EthtoolRingParsed
+pub fn ethtool::EthtoolRingParsed::default() -> Self
+impl core::fmt::Debug for ethtool::EthtoolRingParsed
+pub fn ethtool::EthtoolRingParsed::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for ethtool::EthtoolRingParsed
+#[non_exhaustive] pub struct ethtool::EthtoolRingSet
+impl ethtool::EthtoolRingSet
+pub fn ethtool::EthtoolRingSet::new() -> ethtool::EthtoolMessageBuilder<Self>
+pub fn ethtool::EthtoolRingSet::new_with_index(u32) -> ethtool::EthtoolMessageBuilder<Self>
+pub fn ethtool::EthtoolRingSet::new_with_name(impl core::convert::Into<alloc::string::String>) -> ethtool::EthtoolMessageBuilder<Self>
+impl core::clone::Clone for ethtool::EthtoolRingSet
+pub fn ethtool::EthtoolRingSet::clone(&self) -> Self
+impl core::default::Default for ethtool::EthtoolRingSet
+pub fn ethtool::EthtoolRingSet::default() -> Self
+impl core::fmt::Debug for ethtool::EthtoolRingSet
+pub fn ethtool::EthtoolRingSet::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for ethtool::EthtoolRingSet
+pub struct ethtool::EthtoolRingSetRequest
+impl ethtool::EthtoolRingSetRequest
+pub async fn ethtool::EthtoolRingSetRequest::execute(self) -> core::result::Result<(), ethtool::EthtoolError>
+pub async fn ethtool::EthtoolRingSetRequest::execute_with_reply(self) -> core::result::Result<core::option::Option<netlink_packet_ethtool::message::EthtoolMessage>, ethtool::EthtoolError>
+pub fn ethtool::EthtoolRingSetRequest::message_mut(&mut self) -> &mut netlink_packet_ethtool::message::EthtoolMessage
+pub fn ethtool::EthtoolRingSetRequest::set_flags(self, u16) -> Self
+impl core::clone::Clone for ethtool::EthtoolRingSetRequest
+pub fn ethtool::EthtoolRingSetRequest::clone(&self) -> Self
+impl core::fmt::Debug for ethtool::EthtoolRingSetRequest
+pub fn ethtool::EthtoolRingSetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct ethtool::EthtoolTsInfoGet
 impl ethtool::EthtoolTsInfoGet
 pub fn ethtool::EthtoolTsInfoGet::new() -> ethtool::EthtoolMessageBuilder<Self>
@@ -418,12 +840,33 @@ impl core::fmt::Debug for ethtool::EthtoolTsInfoGetRequest
 pub fn ethtool::EthtoolTsInfoGetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct ethtool::EthtoolTsInfoHandle(_)
 impl ethtool::EthtoolTsInfoHandle
+pub fn ethtool::EthtoolTsInfoHandle::dump(&self) -> ethtool::EthtoolTsInfoGetRequest
 pub fn ethtool::EthtoolTsInfoHandle::get(&self, netlink_packet_ethtool::message::EthtoolMessage) -> ethtool::EthtoolTsInfoGetRequest
 pub fn ethtool::EthtoolTsInfoHandle::new(ethtool::EthtoolHandle) -> Self
 impl core::clone::Clone for ethtool::EthtoolTsInfoHandle
 pub fn ethtool::EthtoolTsInfoHandle::clone(&self) -> Self
 impl core::fmt::Debug for ethtool::EthtoolTsInfoHandle
 pub fn ethtool::EthtoolTsInfoHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+#[non_exhaustive] pub struct ethtool::EthtoolTsInfoParsed
+pub ethtool::EthtoolTsInfoParsed::header: ethtool::EthtoolInterfaceHeader
+pub ethtool::EthtoolTsInfoParsed::other_attrs: alloc::vec::Vec<netlink_packet_ethtool::message::EthtoolAttr>
+pub ethtool::EthtoolTsInfoParsed::phc_index: core::option::Option<u32>
+pub ethtool::EthtoolTsInfoParsed::rx_filters: core::option::Option<netlink_packet_ethtool::bitset::EthtoolBitset>
+pub ethtool::EthtoolTsInfoParsed::timestamping: core::option::Option<netlink_packet_ethtool::bitset::EthtoolBitset>
+pub ethtool::EthtoolTsInfoParsed::tx_types: core::option::Option<netlink_packet_ethtool::bitset::EthtoolBitset>
+impl core::clone::Clone for ethtool::EthtoolTsInfoParsed
+pub fn ethtool::EthtoolTsInfoParsed::clone(&self) -> Self
+impl core::cmp::Eq for ethtool::EthtoolTsInfoParsed
+impl core::cmp::PartialEq for ethtool::EthtoolTsInfoParsed
+pub fn ethtool::EthtoolTsInfoParsed::eq(&self, &Self) -> bool
+impl core::convert::TryFrom<netlink_packet_ethtool::message::EthtoolMessage> for ethtool::EthtoolTsInfoParsed
+pub type ethtool::EthtoolTsInfoParsed::Error = ethtool::EthtoolError
+pub fn ethtool::EthtoolTsInfoParsed::try_from(netlink_packet_ethtool::message::EthtoolMessage) -> core::result::Result<Self, Self::Error>
+impl core::default::Default for ethtool::EthtoolTsInfoParsed
+pub fn ethtool::EthtoolTsInfoParsed::default() -> Self
+impl core::fmt::Debug for ethtool::EthtoolTsInfoParsed
+pub fn ethtool::EthtoolTsInfoParsed::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for ethtool::EthtoolTsInfoParsed
 pub struct ethtool::NetlinkMessageStream
 impl ethtool::NetlinkMessageStream
 pub fn ethtool::NetlinkMessageStream::close(&mut self)
