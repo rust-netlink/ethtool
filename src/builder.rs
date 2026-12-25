@@ -1097,9 +1097,10 @@ mod tests {
     fn fec_set_attributes_are_part_of_the_message() {
         let modes = EthtoolBitset::new(
             1,
-            crate::EthtoolBitsetValue::BitsNoMask(vec![
-                crate::EthtoolBit::named("RS", true),
-            ]),
+            crate::EthtoolBitsetValue::Bits {
+                bits: vec![crate::EthtoolBit::named("RS", true)],
+                no_mask: true,
+            },
         );
         let message = EthtoolFecSet::new_with_name("eth0")
             .auto(false)

@@ -40,6 +40,9 @@ settings through the ethtool generic netlink protocol.
 - Packet types such as `EthtoolMessage`, `EthtoolAttr`, and
   `EthtoolHeaderAttr` come from `netlink-packet-ethtool` and are re-exported
   from the crate root (also available as `ethtool::packet_ethtool`).
+  `EthtoolBitset::iter_bits()` yields resolved `(index, name, value)` bits
+  from verbose and compact bitsets, treating empty names as absent and
+  applying no-mask semantics.
 - `new_connection()` and `new_connection_with_socket()` return the raw
   `netlink-proto` connection (`Connection<RawGenlMessage, S>`) and a
   `NetlinkMessageStream` yielding `NetlinkMessage<RawGenlMessage>` as the
