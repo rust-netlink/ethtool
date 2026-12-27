@@ -40,7 +40,8 @@ pub use eeprom::{
 pub use error::EthtoolError;
 pub use feature::{
     EthtoolFeatureGetRequest, EthtoolFeatureHandle, EthtoolFeatureParsed,
-    EthtoolFeatureSetRequest,
+    EthtoolFeatureSetByNameRequest, EthtoolFeatureSetRequest,
+    EthtoolFeatureSetTarget,
 };
 pub use fec::{
     EthtoolFecGetRequest, EthtoolFecHandle, EthtoolFecParsed,

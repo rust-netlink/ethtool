@@ -15,6 +15,10 @@
  - Add message builders, request objects, and handle `set()` methods for
    features, rings, coalescing, link modes, and FEC, including optional
    reply support for feature set requests.
+ - Add `EthtoolFeatureSetByNameRequest` for changing features by name with
+   `handle.feature().set(iface_name).feature(name, enable).execute()`. It
+   validates names against the interface's changeable features and returns
+   the requested features the kernel reports as not applied.
  - Add parsed configuration types for channels, features, rings,
    coalescing, link modes, FEC, timestamping, and module EEPROM with
    lossless unknown-attribute retention. Writable types provide

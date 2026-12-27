@@ -252,7 +252,7 @@ impl ethtool::EthtoolFeatureHandle
 pub fn ethtool::EthtoolFeatureHandle::dump(&self) -> ethtool::EthtoolFeatureGetRequest
 pub fn ethtool::EthtoolFeatureHandle::get(&self, netlink_packet_ethtool::message::EthtoolMessage) -> ethtool::EthtoolFeatureGetRequest
 pub fn ethtool::EthtoolFeatureHandle::new(ethtool::EthtoolHandle) -> Self
-pub fn ethtool::EthtoolFeatureHandle::set(&self, netlink_packet_ethtool::message::EthtoolMessage) -> ethtool::EthtoolFeatureSetRequest
+pub fn ethtool::EthtoolFeatureHandle::set<T: ethtool::EthtoolFeatureSetTarget>(&self, T) -> <T as ethtool::EthtoolFeatureSetTarget>::Request
 impl core::clone::Clone for ethtool::EthtoolFeatureHandle
 pub fn ethtool::EthtoolFeatureHandle::clone(&self) -> Self
 impl core::fmt::Debug for ethtool::EthtoolFeatureHandle
@@ -291,6 +291,15 @@ pub fn ethtool::EthtoolFeatureSet::default() -> Self
 impl core::fmt::Debug for ethtool::EthtoolFeatureSet
 pub fn ethtool::EthtoolFeatureSet::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Copy for ethtool::EthtoolFeatureSet
+pub struct ethtool::EthtoolFeatureSetByNameRequest
+impl ethtool::EthtoolFeatureSetByNameRequest
+pub async fn ethtool::EthtoolFeatureSetByNameRequest::execute(self) -> core::result::Result<alloc::vec::Vec<netlink_packet_ethtool::bitset::EthtoolBit>, ethtool::EthtoolError>
+pub fn ethtool::EthtoolFeatureSetByNameRequest::feature(self, impl core::convert::Into<alloc::string::String>, bool) -> Self
+pub fn ethtool::EthtoolFeatureSetByNameRequest::set_flags(self, u16) -> Self
+impl core::clone::Clone for ethtool::EthtoolFeatureSetByNameRequest
+pub fn ethtool::EthtoolFeatureSetByNameRequest::clone(&self) -> Self
+impl core::fmt::Debug for ethtool::EthtoolFeatureSetByNameRequest
+pub fn ethtool::EthtoolFeatureSetByNameRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct ethtool::EthtoolFeatureSetRequest
 impl ethtool::EthtoolFeatureSetRequest
 pub async fn ethtool::EthtoolFeatureSetRequest::execute(self) -> core::result::Result<(), ethtool::EthtoolError>
@@ -877,5 +886,20 @@ pub fn ethtool::NetlinkMessageStream::is_terminated(&self) -> bool
 impl futures_core::stream::Stream for ethtool::NetlinkMessageStream
 pub type ethtool::NetlinkMessageStream::Item = (netlink_packet_core::message::NetlinkMessage<genetlink::message::RawGenlMessage>, netlink_sys::addr::SocketAddr)
 pub fn ethtool::NetlinkMessageStream::poll_next(core::pin::Pin<&mut Self>, &mut core::task::wake::Context<'_>) -> core::task::poll::Poll<core::option::Option<Self::Item>>
+pub trait ethtool::EthtoolFeatureSetTarget
+pub type ethtool::EthtoolFeatureSetTarget::Request
+pub fn ethtool::EthtoolFeatureSetTarget::into_feature_set_request(self, ethtool::EthtoolHandle) -> Self::Request
+impl ethtool::EthtoolFeatureSetTarget for &alloc::string::String
+pub type &alloc::string::String::Request = ethtool::EthtoolFeatureSetByNameRequest
+pub fn &alloc::string::String::into_feature_set_request(self, ethtool::EthtoolHandle) -> Self::Request
+impl ethtool::EthtoolFeatureSetTarget for &str
+pub type &str::Request = ethtool::EthtoolFeatureSetByNameRequest
+pub fn &str::into_feature_set_request(self, ethtool::EthtoolHandle) -> Self::Request
+impl ethtool::EthtoolFeatureSetTarget for alloc::string::String
+pub type alloc::string::String::Request = ethtool::EthtoolFeatureSetByNameRequest
+pub fn alloc::string::String::into_feature_set_request(self, ethtool::EthtoolHandle) -> Self::Request
+impl ethtool::EthtoolFeatureSetTarget for netlink_packet_ethtool::message::EthtoolMessage
+pub type netlink_packet_ethtool::message::EthtoolMessage::Request = ethtool::EthtoolFeatureSetRequest
+pub fn netlink_packet_ethtool::message::EthtoolMessage::into_feature_set_request(self, ethtool::EthtoolHandle) -> Self::Request
 pub fn ethtool::new_connection() -> core::result::Result<(netlink_proto::connection::Connection<genetlink::message::RawGenlMessage>, ethtool::EthtoolHandle, ethtool::NetlinkMessageStream), ethtool::EthtoolError>
 pub fn ethtool::new_connection_with_socket<S>() -> core::result::Result<(netlink_proto::connection::Connection<genetlink::message::RawGenlMessage, S>, ethtool::EthtoolHandle, ethtool::NetlinkMessageStream), ethtool::EthtoolError> where S: netlink_sys::async_socket::AsyncSocket

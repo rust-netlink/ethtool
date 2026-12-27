@@ -3,7 +3,7 @@
 use crate::{
     handle::{collect_dump_parsed, collect_single_parsed},
     EthtoolError, EthtoolFeatureGet, EthtoolFeatureGetRequest,
-    EthtoolFeatureParsed, EthtoolFeatureSetRequest, EthtoolHandle,
+    EthtoolFeatureParsed, EthtoolFeatureSetTarget, EthtoolHandle,
     EthtoolMessage,
 };
 
@@ -59,7 +59,15 @@ impl EthtoolFeatureHandle {
 
     /// Set the ethtool features of an interface (equivalent to `ethtool -K
     /// eth1`)
-    pub fn set(&self, message: EthtoolMessage) -> EthtoolFeatureSetRequest {
-        EthtoolFeatureSetRequest::new(self.0.clone(), message)
+    ///
+    /// Passing an [`EthtoolMessage`] sends a prepared raw `FEATURES_SET`
+    /// request. Passing an interface name (`&str` or `String`) starts an
+    /// [`EthtoolFeatureSetByNameRequest`] builder that resolves feature
+    /// names against the changeable features of the interface.
+    ///
+    /// [`EthtoolFeatureSetByNameRequest`]:
+    ///     crate::EthtoolFeatureSetByNameRequest
+    pub fn set<T: EthtoolFeatureSetTarget>(&self, target: T) -> T::Request {
+        target.into_feature_set_request(self.0.clone())
     }
 }

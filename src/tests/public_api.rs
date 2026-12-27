@@ -15,11 +15,13 @@ use crate::{
     EthtoolCoalesceProfileAttr, EthtoolCoalesceSet, EthtoolCoalesceSetRequest,
     EthtoolError, EthtoolFeatureAttr, EthtoolFeatureGet,
     EthtoolFeatureGetRequest, EthtoolFeatureHandle, EthtoolFeatureParsed,
-    EthtoolFeatureSet, EthtoolFeatureSetRequest, EthtoolFecAttr, EthtoolFecGet,
-    EthtoolFecGetRequest, EthtoolFecHandle, EthtoolFecMode, EthtoolFecParsed,
-    EthtoolFecSet, EthtoolFecSetRequest, EthtoolFecStatAttr, EthtoolHandle,
-    EthtoolHeaderAttr, EthtoolHeaderFlags, EthtoolInterfaceHeader,
-    EthtoolLinkModeAttr, EthtoolLinkModeControllerSubordinateCfg,
+    EthtoolFeatureSet, EthtoolFeatureSetByNameRequest,
+    EthtoolFeatureSetRequest, EthtoolFeatureSetTarget, EthtoolFecAttr,
+    EthtoolFecGet, EthtoolFecGetRequest, EthtoolFecHandle, EthtoolFecMode,
+    EthtoolFecParsed, EthtoolFecSet, EthtoolFecSetRequest, EthtoolFecStatAttr,
+    EthtoolHandle, EthtoolHeaderAttr, EthtoolHeaderFlags,
+    EthtoolInterfaceHeader, EthtoolLinkModeAttr,
+    EthtoolLinkModeControllerSubordinateCfg,
     EthtoolLinkModeControllerSubordinateState, EthtoolLinkModeDuplex,
     EthtoolLinkModeGet, EthtoolLinkModeGetRequest, EthtoolLinkModeHandle,
     EthtoolLinkModeParsed, EthtoolLinkModeRateMatching, EthtoolLinkModeSet,
@@ -135,6 +137,12 @@ fn public_request_and_builder_types_are_nameable() {
     let _ = type_name::<Option<EthtoolPauseSetRequest>>();
     let _ = type_name::<Option<EthtoolFeatureGetRequest>>();
     let _ = type_name::<Option<EthtoolFeatureSetRequest>>();
+    let _ = type_name::<Option<EthtoolFeatureSetByNameRequest>>();
+    fn assert_feature_set_target<T: EthtoolFeatureSetTarget>() {}
+    assert_feature_set_target::<EthtoolMessage>();
+    assert_feature_set_target::<&str>();
+    assert_feature_set_target::<String>();
+    assert_feature_set_target::<&String>();
     let _ = type_name::<Option<EthtoolLinkModeGetRequest>>();
     let _ = type_name::<Option<EthtoolLinkModeSetRequest>>();
     let _ = type_name::<Option<EthtoolRingGetRequest>>();

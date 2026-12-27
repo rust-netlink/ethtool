@@ -6,8 +6,8 @@ mod common;
 
 use ethtool::{
     EthtoolAttr, EthtoolBit, EthtoolBitset, EthtoolBitsetValue, EthtoolCmd,
-    EthtoolFeatureAttr, EthtoolFeatureGet, EthtoolFeatureSet,
-    EthtoolHeaderAttr,
+    EthtoolError, EthtoolFeatureAttr, EthtoolFeatureGet, EthtoolFeatureSet,
+    EthtoolHandle, EthtoolHeaderAttr,
 };
 use futures_util::stream::StreamExt;
 
@@ -91,4 +91,71 @@ async fn set_features_netdevsim() {
         }
         panic!("failed to apply the parsed feature configuration: {err}");
     }
+}
+
+async fn feature_is_active(
+    handle: &EthtoolHandle,
+    iface_name: &str,
+    feature: &str,
+) -> bool {
+    let config = handle
+        .get_feature(iface_name)
+        .await
+        .expect("failed to request the feature configuration");
+    config
+        .active
+        .expect("the feature reply has no active bitset")
+        .iter_bits()
+        .any(|(_, name, value)| name == Some(feature) && value)
+}
+
+#[tokio::test]
+async fn set_features_by_name_netdevsim() {
+    let Some(iface_name) = common::netdevsim_iface() else {
+        eprintln!(
+            "skipped set_features_by_name_netdevsim: netdevsim is not \
+             available"
+        );
+        return;
+    };
+
+    let handle = common::connect().await;
+    for enable in [true, false] {
+        let unapplied = match handle
+            .feature()
+            .set(&iface_name)
+            .feature("hw-tc-offload", enable)
+            .execute()
+            .await
+        {
+            Ok(unapplied) => unapplied,
+            Err(err) if common::is_skippable(&err) => {
+                eprintln!("skipped set_features_by_name_netdevsim: {err}");
+                return;
+            }
+            Err(err) => panic!("failed to set the features: {err}"),
+        };
+        assert!(unapplied.is_empty(), "{unapplied:?}");
+        assert_eq!(
+            feature_is_active(&handle, &iface_name, "hw-tc-offload").await,
+            enable
+        );
+    }
+}
+
+#[tokio::test]
+async fn set_unchangeable_feature_lo() {
+    let handle = common::connect().await;
+
+    // `loopback` is a fixed feature of `lo`, the request fails before
+    // anything is sent.
+    let err = handle
+        .feature()
+        .set("lo")
+        .feature("loopback", false)
+        .execute()
+        .await
+        .unwrap_err();
+
+    assert!(matches!(err, EthtoolError::InvalidInput(_)), "{err:?}");
 }
