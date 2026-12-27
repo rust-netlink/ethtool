@@ -2,10 +2,6 @@
 
 use std::env;
 
-use ethtool::{
-    EthtoolBit, EthtoolBitset, EthtoolBitsetValue, EthtoolFeatureSet,
-};
-
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() != 2 {
@@ -24,18 +20,17 @@ async fn set_feature(iface_name: &str) {
     let (connection, handle, _) = ethtool::new_connection().unwrap();
     tokio::spawn(connection);
 
-    let wanted = EthtoolBitset::new(
-        0,
-        EthtoolBitsetValue::Bits {
-            bits: vec![EthtoolBit::named("tx-checksum-ip-generic", true)],
-            no_mask: false,
-        },
-    );
-    let message = EthtoolFeatureSet::new_with_name(iface_name)
-        .wanted(wanted)
-        .build();
-    if let Err(error) = handle.feature().set(message).execute().await {
-        panic!("{error:?}");
+    let result = handle
+        .feature()
+        .set(iface_name)
+        .feature("tx-checksum-ip-generic", true)
+        .execute()
+        .await;
+
+    match result {
+        Ok(unapplied) if unapplied.is_empty() => {}
+        Ok(unapplied) => panic!("the driver refused {unapplied:?}"),
+        Err(error) => panic!("{error:?}"),
     }
 }
 

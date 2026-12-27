@@ -8,4 +8,7 @@ mod set;
 pub use get::EthtoolFeatureGetRequest;
 pub use handle::EthtoolFeatureHandle;
 pub use parsed::EthtoolFeatureParsed;
-pub use set::EthtoolFeatureSetRequest;
+pub use set::{
+    EthtoolFeatureSetByNameRequest, EthtoolFeatureSetRequest,
+    EthtoolFeatureSetTarget,
+};

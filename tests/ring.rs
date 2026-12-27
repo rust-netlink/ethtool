@@ -65,7 +65,7 @@ async fn set_ring_size_netdevsim() {
 
     let handle = common::connect().await;
     let mut config = EthtoolRingParsed::default();
-    config.header.iface_name = Some(iface_name);
+    config.header.iface_name = Some(iface_name.clone());
     config.rx = Some(512);
     if let Err(err) = handle.apply_ring(config).await {
         if common::is_skippable(&err) {
@@ -74,4 +74,10 @@ async fn set_ring_size_netdevsim() {
         }
         panic!("failed to set the ring size: {err}");
     }
+
+    let config = handle
+        .get_ring(&iface_name)
+        .await
+        .expect("failed to request the ring configuration");
+    assert_eq!(config.rx, Some(512));
 }

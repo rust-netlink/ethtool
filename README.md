@@ -12,12 +12,22 @@ settings through the ethtool generic netlink protocol.
   requests. Builders with an interface target generate a single-interface
   request.
 - Query `execute()` methods return a fallible stream of
-  `EthtoolMessage` values and remain the lossless low-level path. Set
-  `execute()` methods return `Result<(), EthtoolError>`.
+  `EthtoolMessage` values and remain the lossless low-level path. Most set
+  `execute()` methods return `Result<(), EthtoolError>`; the name-based
+  feature set builder returns the requested features the kernel reports as
+  not applied.
 - Set requests with an optional kernel reply provide `execute_with_reply()`,
   which returns `Result<Option<EthtoolMessage>, EthtoolError>`. `execute()`
   discards the optional reply. All subsystem set commands have message
   builders, request objects, and handle `set()` methods.
+- `handle.feature().set("eth0")` starts a builder that changes features by
+  the name `ethtool -k` shows, for example
+  `handle.feature().set("eth0").feature("tls-hw-tx-offload", true).execute()`.
+  Like `ethtool -K`, it reads the changeable features first, so an unknown or
+  fixed feature fails with `EthtoolError::InvalidInput` before sending the set
+  request. It returns the requested features the driver reports as not
+  applied. Passing a prepared `EthtoolMessage` to `set()` remains available as
+  the raw request path.
 - Query handles whose requests need no extra parameters provide `dump()`
   for all-interface requests, for example
   `handle.feature().dump().execute()`. Module EEPROM requests need explicit

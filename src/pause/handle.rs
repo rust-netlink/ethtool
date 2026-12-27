@@ -37,8 +37,13 @@ impl EthtoolHandle {
     ///
     /// Only fields holding `Some` in `config` are sent, the kernel keeps the
     /// current value of the other pause properties. The interface is taken
-    /// from [EthtoolInterfaceHeader::iface_name] or, when it is not set,
-    /// from [EthtoolInterfaceHeader::iface_index].
+    /// from [`EthtoolInterfaceHeader::iface_name`] or, when it is not set,
+    /// from [`EthtoolInterfaceHeader::iface_index`].
+    ///
+    /// [`EthtoolInterfaceHeader::iface_name`]:
+    ///     crate::EthtoolInterfaceHeader::iface_name
+    /// [`EthtoolInterfaceHeader::iface_index`]:
+    ///     crate::EthtoolInterfaceHeader::iface_index
     pub async fn apply_pause(
         &self,
         config: EthtoolPauseParsed,

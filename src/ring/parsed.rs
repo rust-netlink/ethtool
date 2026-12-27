@@ -159,6 +159,52 @@ mod tests {
     }
 
     #[test]
+    fn build_matches_captured_ring_set_request() {
+        // Request of `ethtool -G eth0 rx 256 tcp-data-split on` on virtio-net,
+        // captured with strace on Linux 6.18 (the kernel refuses it with
+        // EOPNOTSUPP, virtio-net has no header/data split). The 16 bytes
+        // netlink header is stripped.
+        let raw_request: Vec<u8> = vec![
+            0x10, 0x01, 0x00, 0x00, 0x10, 0x00, 0x01, 0x80, 0x09, 0x00, 0x02,
+            0x00, 0x65, 0x74, 0x68, 0x30, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00,
+            0x06, 0x00, 0x00, 0x01, 0x00, 0x00, 0x05, 0x00, 0x0b, 0x00, 0x02,
+            0x00, 0x00, 0x00,
+        ];
+
+        let config = EthtoolRingParsed {
+            header: EthtoolInterfaceHeader {
+                iface_name: Some("eth0".to_string()),
+                iface_index: Some(2),
+                ..Default::default()
+            },
+            rx_max: Some(256),
+            tx_max: Some(256),
+            rx: Some(256),
+            tcp_data_split: Some(EthtoolTcpDataSplit::Enabled),
+            ..Default::default()
+        };
+        let msg = config.build().unwrap();
+        let header = GenlHeader {
+            cmd: EthtoolCmd::RingSet.into(),
+            version: 1,
+        };
+        let mut buffer = Vec::new();
+        header.emit(&mut buffer).unwrap();
+        msg.emit(&mut buffer).unwrap();
+
+        assert_eq!(buffer, raw_request);
+
+        // The request attributes parse back into what they were built from.
+        let parsed_header = GenlHeader::parse(&raw_request).unwrap();
+        assert_eq!(
+            EthtoolMessage::parse_with_param(&raw_request[4..], parsed_header)
+                .unwrap()
+                .attrs,
+            msg.attrs
+        );
+    }
+
+    #[test]
     fn build_emits_writable_fields_only() {
         let parsed = EthtoolRingParsed {
             header: EthtoolInterfaceHeader {
