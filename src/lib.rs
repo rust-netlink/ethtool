@@ -11,6 +11,7 @@ mod fec;
 mod handle;
 mod header;
 mod link_mode;
+mod link_state;
 mod pause;
 mod ring;
 mod tsinfo;
@@ -18,7 +19,7 @@ mod tsinfo;
 pub use builder::{
     EthtoolChannelGet, EthtoolChannelSet, EthtoolCoalesceGet,
     EthtoolCoalesceSet, EthtoolFeatureGet, EthtoolFeatureSet, EthtoolFecGet,
-    EthtoolFecSet, EthtoolLinkModeGet, EthtoolLinkModeSet,
+    EthtoolFecSet, EthtoolLinkModeGet, EthtoolLinkModeSet, EthtoolLinkStateGet,
     EthtoolMessageBuilder, EthtoolModuleEepromGet, EthtoolPauseGet,
     EthtoolPauseSet, EthtoolRingGet, EthtoolRingSet, EthtoolTsInfoGet,
 };
@@ -53,6 +54,9 @@ pub use link_mode::{
     EthtoolLinkModeGetRequest, EthtoolLinkModeHandle, EthtoolLinkModeParsed,
     EthtoolLinkModeSetRequest,
 };
+pub use link_state::{
+    EthtoolLinkStateGetRequest, EthtoolLinkStateHandle, EthtoolLinkStateParsed,
+};
 pub use netlink_packet_ethtool::{
     EthtoolAttr, EthtoolBit, EthtoolBitset, EthtoolBitsetValue,
     EthtoolChannelAttr, EthtoolCmd, EthtoolCoalesceAttr,
@@ -61,9 +65,10 @@ pub use netlink_packet_ethtool::{
     EthtoolHeaderAttr, EthtoolHeaderFlags, EthtoolLinkModeAttr,
     EthtoolLinkModeControllerSubordinateCfg,
     EthtoolLinkModeControllerSubordinateState, EthtoolLinkModeDuplex,
-    EthtoolLinkModeRateMatching, EthtoolMacStatsSrc, EthtoolMessage,
-    EthtoolModuleEepromAttr, EthtoolPauseAttr, EthtoolPauseStatAttr,
-    EthtoolRingAttr, EthtoolTcpDataSplit, EthtoolTsInfoAttr,
+    EthtoolLinkModeRateMatching, EthtoolLinkStateAttr, EthtoolMacStatsSrc,
+    EthtoolMessage, EthtoolModuleEepromAttr, EthtoolPauseAttr,
+    EthtoolPauseStatAttr, EthtoolRingAttr, EthtoolTcpDataSplit,
+    EthtoolTsInfoAttr,
 };
 pub use pause::{
     EthtoolPauseGetRequest, EthtoolPauseHandle, EthtoolPauseParsed,

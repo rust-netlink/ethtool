@@ -3,8 +3,9 @@
 use crate::{
     EthtoolAttr, EthtoolChannelAttr, EthtoolCoalesceAttr, EthtoolError,
     EthtoolFeatureAttr, EthtoolFecAttr, EthtoolHeaderAttr, EthtoolHeaderFlags,
-    EthtoolLinkModeAttr, EthtoolMessage, EthtoolModuleEepromAttr,
-    EthtoolPauseAttr, EthtoolRingAttr, EthtoolTsInfoAttr,
+    EthtoolLinkModeAttr, EthtoolLinkStateAttr, EthtoolMessage,
+    EthtoolModuleEepromAttr, EthtoolPauseAttr, EthtoolRingAttr,
+    EthtoolTsInfoAttr,
 };
 
 const ALTIFNAMSIZ: usize = 128;
@@ -123,6 +124,7 @@ fn header_attrs(attr: &EthtoolAttr) -> Option<&[EthtoolHeaderAttr]> {
         EthtoolAttr::Pause(EthtoolPauseAttr::Header(attrs))
         | EthtoolAttr::Feature(EthtoolFeatureAttr::Header(attrs))
         | EthtoolAttr::LinkMode(EthtoolLinkModeAttr::Header(attrs))
+        | EthtoolAttr::LinkState(EthtoolLinkStateAttr::Header(attrs))
         | EthtoolAttr::Ring(EthtoolRingAttr::Header(attrs))
         | EthtoolAttr::Coalesce(EthtoolCoalesceAttr::Header(attrs))
         | EthtoolAttr::TsInfo(EthtoolTsInfoAttr::Header(attrs))

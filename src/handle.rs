@@ -16,9 +16,10 @@ use crate::{
     EthtoolCoalesceAttr, EthtoolCoalesceHandle, EthtoolError,
     EthtoolFeatureAttr, EthtoolFeatureHandle, EthtoolFecAttr, EthtoolFecHandle,
     EthtoolHeaderAttr, EthtoolLinkModeAttr, EthtoolLinkModeHandle,
-    EthtoolMessage, EthtoolModuleEepromAttr, EthtoolModuleEepromHandle,
-    EthtoolPauseAttr, EthtoolPauseHandle, EthtoolRingAttr, EthtoolRingHandle,
-    EthtoolTsInfoAttr, EthtoolTsInfoHandle,
+    EthtoolLinkStateAttr, EthtoolLinkStateHandle, EthtoolMessage,
+    EthtoolModuleEepromAttr, EthtoolModuleEepromHandle, EthtoolPauseAttr,
+    EthtoolPauseHandle, EthtoolRingAttr, EthtoolRingHandle, EthtoolTsInfoAttr,
+    EthtoolTsInfoHandle,
 };
 
 /// Entry point for ethtool generic netlink requests.
@@ -64,6 +65,10 @@ impl EthtoolHandle {
 
     pub fn link_mode(&self) -> EthtoolLinkModeHandle {
         EthtoolLinkModeHandle::new(self.clone())
+    }
+
+    pub fn link_state(&self) -> EthtoolLinkStateHandle {
+        EthtoolLinkStateHandle::new(self.clone())
     }
 
     pub fn ring(&self) -> EthtoolRingHandle {
@@ -268,6 +273,7 @@ fn attr_has_device(attr: &EthtoolAttr) -> bool {
         EthtoolAttr::Pause(EthtoolPauseAttr::Header(headers))
         | EthtoolAttr::Feature(EthtoolFeatureAttr::Header(headers))
         | EthtoolAttr::LinkMode(EthtoolLinkModeAttr::Header(headers))
+        | EthtoolAttr::LinkState(EthtoolLinkStateAttr::Header(headers))
         | EthtoolAttr::Ring(EthtoolRingAttr::Header(headers))
         | EthtoolAttr::Coalesce(EthtoolCoalesceAttr::Header(headers))
         | EthtoolAttr::TsInfo(EthtoolTsInfoAttr::Header(headers))

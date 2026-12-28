@@ -5,7 +5,7 @@ set -euo pipefail
 root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root_dir"
 
-forbidden_modules='(^|[^[:alnum:]_])ethtool::(builder|channel|coalesce|connection|eeprom|error|feature|fec|handle|link_mode|pause|ring|tsinfo)::'
+forbidden_modules='(^|[^[:alnum:]_])ethtool::(builder|channel|coalesce|connection|eeprom|error|feature|fec|handle|link_mode|link_state|pause|ring|tsinfo)::'
 
 api_file="$(mktemp)"
 trap 'rm -f "$api_file"' EXIT

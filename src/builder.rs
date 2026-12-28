@@ -9,8 +9,8 @@ use crate::{
     EthtoolCoalesceAttr, EthtoolCoalesceProfileAttr, EthtoolFeatureAttr,
     EthtoolFecAttr, EthtoolHeaderAttr, EthtoolHeaderFlags, EthtoolLinkModeAttr,
     EthtoolLinkModeControllerSubordinateCfg, EthtoolLinkModeDuplex,
-    EthtoolMessage, EthtoolModuleEepromAttr, EthtoolPauseAttr, EthtoolRingAttr,
-    EthtoolTcpDataSplit, EthtoolTsInfoAttr,
+    EthtoolLinkStateAttr, EthtoolMessage, EthtoolModuleEepromAttr,
+    EthtoolPauseAttr, EthtoolRingAttr, EthtoolTcpDataSplit, EthtoolTsInfoAttr,
 };
 
 const HEADER_KIND: u16 = 1;
@@ -26,6 +26,7 @@ enum AttrScope {
     Pause,
     Feature,
     LinkMode,
+    LinkState,
     Ring,
     Coalesce,
     TsInfo,
@@ -41,6 +42,7 @@ impl AttrScope {
             EthtoolAttr::Pause(_) => Self::Pause,
             EthtoolAttr::Feature(_) => Self::Feature,
             EthtoolAttr::LinkMode(_) => Self::LinkMode,
+            EthtoolAttr::LinkState(_) => Self::LinkState,
             EthtoolAttr::Ring(_) => Self::Ring,
             EthtoolAttr::Coalesce(_) => Self::Coalesce,
             EthtoolAttr::TsInfo(_) => Self::TsInfo,
@@ -57,6 +59,7 @@ impl AttrScope {
             EthtoolCmd::PauseGet | EthtoolCmd::PauseSet => Self::Pause,
             EthtoolCmd::FeatureGet | EthtoolCmd::FeatureSet => Self::Feature,
             EthtoolCmd::LinkModeGet | EthtoolCmd::LinkModeSet => Self::LinkMode,
+            EthtoolCmd::LinkStateGet => Self::LinkState,
             EthtoolCmd::RingGet | EthtoolCmd::RingSet => Self::Ring,
             EthtoolCmd::CoalesceGet | EthtoolCmd::CoalesceSet => Self::Coalesce,
             EthtoolCmd::TsInfoGet => Self::TsInfo,
@@ -86,6 +89,9 @@ fn into_header_attrs(
         EthtoolAttr::Pause(EthtoolPauseAttr::Header(attrs)) => Ok(attrs),
         EthtoolAttr::Feature(EthtoolFeatureAttr::Header(attrs)) => Ok(attrs),
         EthtoolAttr::LinkMode(EthtoolLinkModeAttr::Header(attrs)) => Ok(attrs),
+        EthtoolAttr::LinkState(EthtoolLinkStateAttr::Header(attrs)) => {
+            Ok(attrs)
+        }
         EthtoolAttr::Ring(EthtoolRingAttr::Header(attrs)) => Ok(attrs),
         EthtoolAttr::Coalesce(EthtoolCoalesceAttr::Header(attrs)) => Ok(attrs),
         EthtoolAttr::TsInfo(EthtoolTsInfoAttr::Header(attrs)) => Ok(attrs),
@@ -244,6 +250,9 @@ fn header_attr(cmd: EthtoolCmd, header: Vec<EthtoolHeaderAttr>) -> EthtoolAttr {
         EthtoolCmd::LinkModeGet | EthtoolCmd::LinkModeSet => {
             EthtoolAttr::LinkMode(EthtoolLinkModeAttr::Header(header))
         }
+        EthtoolCmd::LinkStateGet => {
+            EthtoolAttr::LinkState(EthtoolLinkStateAttr::Header(header))
+        }
         EthtoolCmd::RingGet | EthtoolCmd::RingSet => {
             EthtoolAttr::Ring(EthtoolRingAttr::Header(header))
         }
@@ -328,6 +337,11 @@ define_message_type!(
     /// Build an `ETHTOOL_MSG_LINKMODES_SET` request.
     EthtoolLinkModeSet,
     LinkModeSet
+);
+define_message_type!(
+    /// Build an `ETHTOOL_MSG_LINKSTATE_GET` request.
+    EthtoolLinkStateGet,
+    LinkStateGet
 );
 define_message_type!(
     /// Build an `ETHTOOL_MSG_RINGS_GET` request.

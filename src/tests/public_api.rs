@@ -25,8 +25,10 @@ use crate::{
     EthtoolLinkModeControllerSubordinateState, EthtoolLinkModeDuplex,
     EthtoolLinkModeGet, EthtoolLinkModeGetRequest, EthtoolLinkModeHandle,
     EthtoolLinkModeParsed, EthtoolLinkModeRateMatching, EthtoolLinkModeSet,
-    EthtoolLinkModeSetRequest, EthtoolMacStatsSrc, EthtoolMessage,
-    EthtoolMessageBuilder, EthtoolModuleEepromAttr, EthtoolModuleEepromGet,
+    EthtoolLinkModeSetRequest, EthtoolLinkStateAttr, EthtoolLinkStateGet,
+    EthtoolLinkStateGetRequest, EthtoolLinkStateHandle, EthtoolLinkStateParsed,
+    EthtoolMacStatsSrc, EthtoolMessage, EthtoolMessageBuilder,
+    EthtoolModuleEepromAttr, EthtoolModuleEepromGet,
     EthtoolModuleEepromGetRequest, EthtoolModuleEepromHandle,
     EthtoolModuleEepromParsed, EthtoolPauseAttr, EthtoolPauseGet,
     EthtoolPauseGetRequest, EthtoolPauseHandle, EthtoolPauseParsed,
@@ -120,6 +122,7 @@ fn public_request_and_builder_types_are_nameable() {
     let _ = type_name::<Option<EthtoolFeatureSet>>();
     let _ = type_name::<Option<EthtoolLinkModeGet>>();
     let _ = type_name::<Option<EthtoolLinkModeSet>>();
+    let _ = type_name::<Option<EthtoolLinkStateGet>>();
     let _ = type_name::<Option<EthtoolRingGet>>();
     let _ = type_name::<Option<EthtoolRingSet>>();
     let _ = type_name::<Option<EthtoolCoalesceGet>>();
@@ -145,6 +148,7 @@ fn public_request_and_builder_types_are_nameable() {
     assert_feature_set_target::<&String>();
     let _ = type_name::<Option<EthtoolLinkModeGetRequest>>();
     let _ = type_name::<Option<EthtoolLinkModeSetRequest>>();
+    let _ = type_name::<Option<EthtoolLinkStateGetRequest>>();
     let _ = type_name::<Option<EthtoolRingGetRequest>>();
     let _ = type_name::<Option<EthtoolRingSetRequest>>();
     let _ = type_name::<Option<EthtoolCoalesceGetRequest>>();
@@ -159,6 +163,7 @@ fn public_request_and_builder_types_are_nameable() {
     let _ = type_name::<Option<EthtoolPauseHandle>>();
     let _ = type_name::<Option<EthtoolFeatureHandle>>();
     let _ = type_name::<Option<EthtoolLinkModeHandle>>();
+    let _ = type_name::<Option<EthtoolLinkStateHandle>>();
     let _ = type_name::<Option<EthtoolRingHandle>>();
     let _ = type_name::<Option<EthtoolCoalesceHandle>>();
     let _ = type_name::<Option<EthtoolTsInfoHandle>>();
@@ -171,6 +176,7 @@ fn public_request_and_builder_types_are_nameable() {
     let _ = type_name::<Option<EthtoolRingParsed>>();
     let _ = type_name::<Option<EthtoolFecParsed>>();
     let _ = type_name::<Option<EthtoolLinkModeParsed>>();
+    let _ = type_name::<Option<EthtoolLinkStateParsed>>();
     let _ = type_name::<Option<EthtoolCoalesceParsed>>();
     let _ = type_name::<Option<EthtoolFeatureParsed>>();
     let _ = type_name::<Option<EthtoolTsInfoParsed>>();
@@ -200,6 +206,7 @@ fn public_packet_types_are_nameable() {
     let _ = type_name::<Option<EthtoolLinkModeControllerSubordinateState>>();
     let _ = type_name::<Option<EthtoolLinkModeDuplex>>();
     let _ = type_name::<Option<EthtoolLinkModeRateMatching>>();
+    let _ = type_name::<Option<EthtoolLinkStateAttr>>();
     let _ = type_name::<Option<EthtoolMacStatsSrc>>();
     let _ = type_name::<Option<EthtoolModuleEepromAttr>>();
     let _ = type_name::<Option<EthtoolPauseAttr>>();
