@@ -31,7 +31,6 @@ netlink-packet-ethtool = "1.0.0-rc3"
 netlink-packet-generic = "1.0.0-rc3"
 netlink-proto = { default-features = false, version = "1.0.0-rc4" }
 netlink-sys = { version = "1.0.0-rc3" }
-thiserror = "1.0.69"
 tokio = { version = "1.44.0", features = ["rt"], optional = true}
 
 [dev-dependencies]
