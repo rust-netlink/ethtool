@@ -1,38 +1,43 @@
 # Changelog
-## [Unreleased]
+## [1.0.0-rc2] - 2026-12-28
 ### Breaking changes
  - API break: `EthtoolBitsetValue` is collapsed to
    `Bits { bits, no_mask }` and `Compact { value, mask: Option<Vec<u32>> }`.
+   (702028e)
  - API break: `EthtoolPauseParsed` now embeds the shared
    `EthtoolInterfaceHeader` in its `header` field and implements
    `TryFrom<EthtoolMessage>` with command validation instead of `From`.
+   (4dc2974)
  - API break: parsed types retain unknown attributes in `other_attrs`.
+   (4dc2974, 0d576d9, 11091c1, c4875b6, 6aaf20c, 2466b6b)
 
 ### New features
  - Update `netlink-packet-ethtool` to 1.0.0-rc3 and add link state query
    support through `EthtoolLinkStateGet`, `EthtoolLinkStateHandle`,
    `EthtoolLinkStateParsed`, and the `get_link_state()` and
-   `dump_link_state()` helpers on `EthtoolHandle`.
+   `dump_link_state()` helpers on `EthtoolHandle`. (2466b6b)
  - Add `EthtoolBitset::iter_bits()` to iterate resolved
    `(index, name, value)` bits from verbose and compact bitsets, including
-   no-mask expansion and empty-name normalization.
+   no-mask expansion and empty-name normalization. (702028e)
  - Add message builders, request objects, and handle `set()` methods for
    features, rings, coalescing, link modes, and FEC, including optional
-   reply support for feature set requests.
+   reply support for feature set requests. (54db718)
  - Add `EthtoolFeatureSetByNameRequest` for changing features by name with
    `handle.feature().set(iface_name).feature(name, enable).execute()`. It
    validates names against the interface's changeable features and returns
-   the requested features the kernel reports as not applied.
+   the requested features the kernel reports as not applied. (5f6b456)
  - Add parsed configuration types for channels, features, rings,
    coalescing, link modes, FEC, timestamping, and module EEPROM with
    lossless unknown-attribute retention. Writable types provide
    `build()` methods that emit only writable fields holding `Some`;
    timestamping and module EEPROM parsed types are read-only.
+   (0d576d9, 11091c1, c4875b6, 6aaf20c)
  - Add `EthtoolInterfaceHeader` for shared interface name, index, flags,
-   and unknown header attributes.
+   and unknown header attributes. (4dc2974)
  - Add `dump()` request conveniences on query handles whose requests need
    no extra parameters, and high-level `get_*()`/`dump_*()` parsed helpers
    plus `apply_*()` for writable subsystems on `EthtoolHandle`.
+   (cc74ce1, 7d07b0c)
 
 ## [1.0.0-rc1] - 2026-12-23
 ### Breaking changes
