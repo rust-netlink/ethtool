@@ -34,15 +34,15 @@ settings through the ethtool generic netlink protocol.
   read parameters, so build them with `EthtoolModuleEepromGet` and pass them
   to `get()`.
 - Parsed `get_*()` and `dump_*()` helpers are available on `EthtoolHandle`
-  for pause, channel, feature, ring, coalesce, link mode, FEC, and
-  timestamping information; writable subsystems also provide `apply_*()`.
-  `EthtoolModuleEepromParsed` parses raw module EEPROM replies. Parsed
-  configuration types implement `TryFrom<EthtoolMessage>` and retain
+  for pause, channel, feature, ring, coalesce, link mode, link state, FEC,
+  and timestamping information; writable subsystems also provide
+  `apply_*()`. `EthtoolModuleEepromParsed` parses raw module EEPROM replies.
+  Parsed configuration types implement `TryFrom<EthtoolMessage>` and retain
   unknown attributes losslessly in `other_attrs`.
 - Parsed `build()` methods on writable configuration types emit only
   writable fields holding `Some`, so read-only and unknown attributes are
-  not sent back to the kernel. Timestamping information and module EEPROM
-  parsed types are read-only and do not provide `build()`.
+  not sent back to the kernel. Timestamping information, link state, and
+  module EEPROM parsed types are read-only and do not provide `build()`.
 - `EthtoolInterfaceHeader` provides the shared interface name, index,
   flags, and unknown header attributes for parsed types and raw replies.
 - Handles are cheap to clone and do not require `&mut self`.
@@ -120,6 +120,7 @@ async fn main() -> Result<(), ethtool::EthtoolError> {
 - [get or dump pause configuration](examples/get_pause_conf.rs)
 - [query features](examples/query_features.rs)
 - [query link modes](examples/query_link_mode.rs)
+- [query link state](examples/query_link_state.rs)
 - [query rings](examples/query_rings.rs)
 - [query coalesce](examples/query_coalesce.rs)
 - [query timestamping information](examples/query_tsinfo.rs)

@@ -9,6 +9,10 @@
  - API break: parsed types retain unknown attributes in `other_attrs`.
 
 ### New features
+ - Update `netlink-packet-ethtool` to 1.0.0-rc3 and add link state query
+   support through `EthtoolLinkStateGet`, `EthtoolLinkStateHandle`,
+   `EthtoolLinkStateParsed`, and the `get_link_state()` and
+   `dump_link_state()` helpers on `EthtoolHandle`.
  - Add `EthtoolBitset::iter_bits()` to iterate resolved
    `(index, name, value)` bits from verbose and compact bitsets, including
    no-mask expansion and empty-name normalization.
